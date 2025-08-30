@@ -1,7 +1,7 @@
 <template>
   <div class="home">
-    <div v-if="$route.query.accessDenied" class="alert-box error">
-      <p>You do not have permission to view that page.</p>
+   <div v-if="denyMessage" class="deny-message">
+      <p>Access Denied: You do not have permission to view that page.</p>
     </div>
     <section class="hero">
       <div class="hero-overlay"></div>
@@ -187,6 +187,7 @@ export default {
   name: "Home",
   data() {
     return {
+    denyMessage: false,
       selectedCategory: "",
       categories: [
         { id: 1, name: "Summer Frock", description: "Stunning frock with floral design.", price: 1200.0,  image: top3Image,},
@@ -245,6 +246,12 @@ export default {
       subscriberEmail: "",
       newsletterMessage: "",
     };
+  },
+
+    mounted() {
+    if (this.$route.query.message === 'denied') {
+      this.denyMessage = true;
+    }
   },
 
   computed: {
@@ -425,21 +432,17 @@ export default {
 .shop-btn:hover {
   background-color: #583333;
 }
-.alert-box {
-  padding: 15px;
-  border-radius: 8px;
-  font-size: 1.1em;
+.deny-message {
+  padding: 1rem;
+  background-color: #f8d7da; 
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  margin: 1rem auto;
   font-weight: bold;
-  margin-top: 20px;
+  max-width: 800px;
   text-align: center;
 }
-
-.alert-box.error {
-  background-color: #ffcccc;
-  border: 1px solid #cc0000;
-  color: #cc0000;
-}
-
 .hero-image {
   flex: 1 1 600px;
   max-width: 600px;

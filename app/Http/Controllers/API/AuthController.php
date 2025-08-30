@@ -50,31 +50,32 @@ class AuthController extends Controller
     /**
      * Login user and create token
      */
-  public function login(Request $request)
-{
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
+public function login(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
 
-    $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->first();
 
-    if (!$user || !Hash::check($request->password, $user->password)) {
-        return response()->json(['message' => 'Invalid credentials'], 401);
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        $token = $user->createToken('api-token')->plainTextToken;
+
+        $roles = $user->getRoleNames()->toArray();
+
+        $redirect = in_array(strtolower('Admin'), array_map('strtolower', $roles)) ? '/admin' : '/';
+
+        return response()->json([
+            'user' => $user,
+            'roles' => $roles,
+            'token' => $token,
+            'redirect' => $redirect,
+        ]);
     }
-
-    $token = $user->createToken('api-token')->plainTextToken;
-
-  
-    $redirect = $user->hasRole('Admin') ? '/admin' : '/';
-
-    return response()->json([
-        'user' => $user->load('customer'),
-        'token' => $token,
-        'redirect' => $redirect,
-    ]);
-}
-
 
 
     /**

@@ -46,25 +46,17 @@ const errors = reactive({
 })
 
 const handleLogin = async () => {
-  // Reset errors
   errors.email = ''
   errors.password = ''
 
-  let valid = true
   if (!form.email) {
     errors.email = 'Email is required'
-    valid = false
-  } else if (!/\S+@\S+\.\S+/.test(form.email)) {
-    errors.email = 'Invalid email format'
-    valid = false
+    return
   }
-
   if (!form.password) {
     errors.password = 'Password is required'
-    valid = false
+    return
   }
-
-  if (!valid) return
 
   try {
     const { data } = await axios.post('/api/login', form)
@@ -72,25 +64,20 @@ const handleLogin = async () => {
     // Save token, user, and roles
     localStorage.setItem('auth_token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
-    localStorage.setItem('roles', JSON.stringify(data.user.roles || []))
+    localStorage.setItem('roles', JSON.stringify(data.roles || [])) 
 
-    // Set default authorization header
+    // Set default auth header
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`
 
-    // Redirect using API's redirect path
+    // Redirect
     router.push(data.redirect)
 
   } catch (err) {
-    if (err.response?.status === 401) {
-      alert('Invalid email or password')
-    } else {
-      alert(err.response?.data?.message || 'Login failed, please try again')
-    }
+    alert(err.response?.data?.message || 'Login failed, please try again')
   }
 }
-
-
 </script>
+
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
