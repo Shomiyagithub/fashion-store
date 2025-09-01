@@ -33,7 +33,9 @@ class AdminCustomerController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'contact_no' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
+            'profile_pic' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'language' => 'nullable|string|in:en,de',
+
         ]);
 
         $user->update([
@@ -44,6 +46,7 @@ class AdminCustomerController extends Controller
         $customer->update([
             'contact_no' => $request->contact_no,
             'address' => $request->address,
+            'profile_pic' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'language' => $request->language ?? 'en',
         ]);
 

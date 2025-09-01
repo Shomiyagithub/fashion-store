@@ -4,9 +4,22 @@ const routes = [
   { path: "/", name: "Home", component: () => import("../Pages/Home.vue") },
   { path: "/login", name: "Login", component: () => import("../Pages/Login.vue") },
   { path: "/register", name: "Register", component: () => import("../Pages/Register.vue") },
+  { path: "/dresses", name: "Dresses", component: () => import("../Pages/Dresses.vue") },
+  { path: "/accessories", name: "Accessories", component: () => import("../Pages/Accessories.vue") },
+  { path: "/bags", name: "Bags", component: () => import("../Pages/Bags.vue") },
+  { path: "/cart", name: "Cart", component: () => import("../Pages/Cart.vue") },
+  { path: "/newarrivals", name: "Newarrivals", component: () => import("../Pages/Newarrivals.vue") },
+  { path: "/sale", name: "Sale", component: () => import("../Pages/Sale.vue") },
+  { path: "/shoes", name: "Shoes", component: () => import("../Pages/Shoes.vue") },
+  { path: "/bestsellers", name: "Bestsellers", component: () => import("../components/Bestsellers.vue") },
+  { path: "/checkout", name: "Checkout", component: () => import("../components/Checkout.vue") },
+  { path: "/pants", name: "Pants", component: () => import("../components/Pants.vue") },
+  { path: "/offers", name: "Offers", component: () => import("../components/Offers.vue") },
+  { path: "/summersale", name: "Summersale", component: () => import("../components/Summersale.vue") },
+  { path: "/sweaters", name: "Sweaters", component: () => import("../components/Sweaters.vue") },
+  { path: "/topsPage", name: "TopsPage", component: () => import("../components/TopsPage.vue") },
   { path: "/profile", name: "Profile", component: () => import("../Pages/Profile.vue") },
-
-  {
+  { path: "/admin", component: () => import("../Layouts/AdminLayout.vue"),
     path: "/admin",
     component: () => import("../Layouts/AdminLayout.vue"),
     meta: { requiresAuth: true, requiredRoles: ['admin'] },
@@ -34,12 +47,12 @@ router.beforeEach((to, from, next) => {
   const userRoles = JSON.parse(localStorage.getItem('roles')) || [];
   const token = localStorage.getItem('auth_token');
 
-  // Not logged in
+
   if (requiresAuth && !token) {
     return next({ name: 'Login' });
   }
 
-  // Role check
+
   if (requiredRoles) {
     const lowerCaseUserRoles = userRoles.map(role => role.toLowerCase());
     const lowerCaseRequiredRoles = requiredRoles.map(role => role.toLowerCase());

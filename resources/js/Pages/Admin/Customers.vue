@@ -59,6 +59,11 @@
           </div>
 
           <div class="form-group">
+            <label>Profile Photo</label>
+           <input type="file" @change="handleFileChange" accept="image/*" />
+         </div>
+
+          <div class="form-group">
             <label>Language</label>
             <select v-model="editForm.language">
               <option value="en">English</option>
@@ -105,16 +110,21 @@ const openEditForm = (customer) => {
     email: customer.user.email,
     contact_no: customer.contact_no,
     address: customer.address,
-    language: customer.language
+    profile_photo: null,
+    language: customer.language,
   }
   showEdit.value = true
 }
 
+const handleFileChange = (event) => {
+  editForm.value.profile_photo = event.target.files[0];
+};
+
 const updateCustomer = async () => {
   try {
-    const { id, name, email, contact_no, address, language } = editForm.value
+    const { id, name, email, contact_no, address, profile_photo, language } = editForm.value
     await axios.put(`/api/admin/customers/${id}`,
-      { name, email, contact_no, address, language },
+      { name, email, contact_no, address, profile_photo, language },
       { headers: { Authorization: `Bearer ${token}` } }
     )
     showEdit.value = false

@@ -6,17 +6,15 @@
 
     <header :class="['header', { transparent: isScrolled }]">
       <nav class="navbar">
-        <!-- Left logo -->
+
         <div class="nav-left" v-if="!showSearchBar">
           <router-link to="/" class="logo">Fashion</router-link>
         </div>
 
-        <!-- Mobile menu button -->
         <button class="hamburger" @click="menuOpen = !menuOpen" aria-label="Toggle menu">
           <i class="fas fa-bars"></i>
         </button>
 
-        <!-- Desktop menu -->
         <ul class="nav-center" v-if="!showSearchBar && screenWidth > 800">
           <li><router-link to="/" exact-active-class="active">{{ $t('home') }}</router-link></li>
           <li><router-link to="/Newarrivals">{{ $t('New Arrivals') }}</router-link></li>
@@ -27,17 +25,14 @@
           <li><router-link to="/sale" class="sale-link">{{ $t('sale') }}</router-link></li>
         </ul>
 
-        <!-- Mobile menu -->
         <ul class="mobile-menu" v-if="menuOpen && screenWidth <= 800 && !showSearchBar">
           <li v-for="link in mobileLinks" :key="link.to">
             <router-link :to="link.to" @click.native="menuOpen = false">{{ link.label }}</router-link>
           </li>
         </ul>
 
-        <!-- Right side -->
         <div class="nav-right" ref="searchContainer">
 
-          <!-- Search bar -->
           <div class="search-bar" v-if="showSearchBar">
             <input
               type="text"
@@ -54,14 +49,12 @@
             </ul>
           </div>
 
-          <!-- Normal nav actions -->
           <template v-else>
-            <!-- Search toggle -->
+
             <button @click="toggleSearchBar" aria-label="Show Search" class="search-toggle">
               <i class="fas fa-magnifying-glass"></i>
             </button>
 
-            <!-- Language switcher -->
             <div class="language-switcher">
               <select @change="changeLanguage($event.target.value)" :value="$i18n.locale">
                 <option value="en">English</option>
@@ -69,13 +62,12 @@
               </select>
             </div>
 
-            <!-- Cart -->
             <router-link to="/cart" class="icon-link cart-icon" aria-label="Cart">
               <i class="fas fa-shopping-cart"></i>
               <span v-if="cartCount > 0" class="cart-count">{{ cartCount }}</span>
             </router-link>
 
-            <!-- Profile -->
+
             <div class="nav-right">
               <div v-if="user" class="profile-menu" @click="toggleProfileMenu">
                 <img :src="profilePicUrl" alt="Profile" class="profile-pic" />
@@ -154,11 +146,11 @@ export default {
         cat.name.toLowerCase().includes(this.searchQuery.toLowerCase())
       );
     },
-    profilePicUrl() {
-      return this.user?.profile_pic
-        ? `/storage/${this.user.profile_pic}` 
-        : profileImage;
-    },
+   profilePicUrl() {
+    return this.user?.profile_pic_url
+      ? this.user.profile_pic_url
+      : profileImage;
+  },
   },
 
   methods: {

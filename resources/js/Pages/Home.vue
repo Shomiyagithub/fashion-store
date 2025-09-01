@@ -69,7 +69,8 @@
       @click.self="closeCartModal"
     >
       <div class="popup-card">
-        <img :src="modalItem.image" :alt="modalItem.name" class="item-image" />
+        <img v-if="modalItem.image_url" :src="modalItem.image_url" :alt="modalItem.name" class="item-image"/>
+
 
         <h2 class="item-name">{{ modalItem.name }}</h2>
         <p class="item-price">
@@ -434,7 +435,7 @@ export default {
 }
 .deny-message {
   padding: 1rem;
-  background-color: #f8d7da; 
+  background-color: #f8d7da;
   color: #721c24;
   border: 1px solid #f5c6cb;
   border-radius: 4px;

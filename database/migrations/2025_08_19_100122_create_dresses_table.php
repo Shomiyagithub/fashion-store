@@ -17,7 +17,6 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 8, 2);
             $table->string('size')->nullable();
-            $table->integer('quantity')->default(0);
             $table->string('color')->nullable();
             $table->string('image')->nullable();
             $table->timestamps();

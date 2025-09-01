@@ -61,15 +61,12 @@ const handleLogin = async () => {
   try {
     const { data } = await axios.post('/api/login', form)
 
-    // Save token, user, and roles
     localStorage.setItem('auth_token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
-    localStorage.setItem('roles', JSON.stringify(data.roles || [])) 
+    localStorage.setItem('roles', JSON.stringify(data.roles || []))
 
-    // Set default auth header
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`
 
-    // Redirect
     router.push(data.redirect)
 
   } catch (err) {

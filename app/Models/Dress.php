@@ -16,6 +16,6 @@ class Dress extends Model
         'size',
         'color',
         'image',
-        
+
     ];
 }

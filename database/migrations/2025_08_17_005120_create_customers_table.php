@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('customers', function (Blueprint $table) {
     $table->id();
     $table->foreignId('user_id')->constrained()->onDelete('cascade');
+    $table->string('contact_no')->nullable();
+    $table->string('address')->nullable();
     $table->string('profile_photo')->nullable();
     $table->string('language')->nullable();
     $table->timestamps();

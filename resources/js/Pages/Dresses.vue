@@ -4,11 +4,12 @@
   <h2 class="section-title">{{ $t("Dresses") }}</h2>
  <div class="Dresses-grid">
   <div class="Dress-card" v-for="dress in paginatedDresses" :key="dress.id">
-    <img :src="dress.image" :alt="dress.name" />
-    <h3>{{ dress.name }}</h3>
-    <p class="price">Rs {{ dress.price }}</p>
-    <button @click="addToCart(dress)">{{ $t("Add to Cart") }}</button>
-  </div>
+  <img v-if="dress.image_url" :src="dress.image_url" :alt="dress.name" class="dress-image" />
+  <h3>{{ dress.name }}</h3>
+  <p class="price">Rs {{ dress.price }}</p>
+  <button @click="addToCart(dress)">{{ $t("Add to Cart") }}</button>
+</div>
+
 </div>
 
 
@@ -72,20 +73,12 @@
 
 <script>
 import { BPagination } from "bootstrap-vue-next";
-
-import aImage from "@/assets/a.png";
-import a2Image from "@/assets/a2.png";
-import a3Image from "@/assets/a3.png";
-import a4Image from "@/assets/a4.png";
-import s4Image from "@/assets/s4.png";
-import p3Image from "@/assets/p3.png";
+import axios from "axios";
 
 
 export default {
   name: "DressesPage",
-  components: {
-    BPagination,
-  },
+  components: { BPagination },
   data() {
     return {
       selectedCategory: "",
@@ -95,23 +88,7 @@ export default {
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      dresses: [
-  { id: 101, name: "Stylish and comfy", price: 3500.0, image: aImage },
-  { id: 102, name: "Cute and breezy", price: 2400.0, image: a4Image },
-  { id: 103, name: "Sleek fit ", price: 4200.0, image: s4Image },
-  { id: 104, name: "Simple and classic", price: 1300.0, image: a3Image },
-  { id: 105, name: "Modern and minimal ", price: 3100.0, image: a2Image },
-  { id: 106, name: "Cool comfy ", price: 3800.0, image: a3Image },
-  { id: 107, name: "Simple and breezy", price: 2900.0, image: p3Image },
-  { id: 108, name: "Best fit ", price: 1300.0, image: a3Image },
-  { id: 109, name: "Normal and classic", price: 4300.0, image: a2Image },
-  { id: 110, name: "Short and minimal ", price: 3700.0, image: p3Image },
-  { id: 111, name: "Stylish and simple ", price: 2500.0, image: aImage },
-  { id: 112, name: "Cute and freezy", price: 2900.0, image: a4Image },
-  { id: 113, name: "Fit for a bold", price: 3000.0, image: s4Image },
-  { id: 114, name: "Good fit ", price: 1300.0, image: p3Image },
-]
-
+      dresses: [],
     };
   },
   computed: {
@@ -121,14 +98,20 @@ export default {
         (item) => item.name === this.selectedCategory
       );
     },
-
-  paginatedDresses() {
-  const start = (this.currentPage - 1) * this.perPage;
-  return this.filteredDresses.slice(start, start + this.perPage);
-}
-
+    paginatedDresses() {
+      const start = (this.currentPage - 1) * this.perPage;
+      return this.filteredDresses.slice(start, start + this.perPage);
+    },
   },
   methods: {
+    async fetchDresses() {
+      try {
+        const res = await axios.get("/api/dresses");
+        this.dresses = res.data;
+      } catch (err) {
+        console.error("Failed to fetch dresses", err);
+      }
+    },
     addToCart(item) {
       this.modalItem = item;
       this.quantity = 1;
@@ -144,35 +127,33 @@ export default {
     decreaseQuantity() {
       if (this.quantity > 1) this.quantity--;
     },
-   confirmAddToCart() {
-  let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-  const existingIndex = cart.findIndex(
-    (categoryid) =>
-      categoryid.id === this.modalItem.id &&
-      categoryid.selectedSize === this.selectedSize
-  );
-
-  if (existingIndex !== -1) {
-    cart[existingIndex].quantity += this.quantity;
-  } else {
-    cart.push({
-      ...this.modalItem,
-      selectedSize: this.selectedSize,
-      quantity: this.quantity,
-    });
-  }
-
-  localStorage.setItem("cart", JSON.stringify(cart));
-
-
-  window.dispatchEvent(new Event("cart-updated"));
-
-  this.showCartModal = false;
-},
+    confirmAddToCart() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existingIndex = cart.findIndex(
+        (categoryid) =>
+          categoryid.id === this.modalItem.id &&
+          categoryid.selectedSize === this.selectedSize
+      );
+      if (existingIndex !== -1) {
+        cart[existingIndex].quantity += this.quantity;
+      } else {
+        cart.push({
+          ...this.modalItem,
+          selectedSize: this.selectedSize,
+          quantity: this.quantity,
+        });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("cart-updated"));
+      this.showCartModal = false;
+    },
+  },
+  mounted() {
+    this.fetchDresses();
   },
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css');

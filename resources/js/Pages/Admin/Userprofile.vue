@@ -77,20 +77,20 @@ export default {
       this.errors = [];
       try {
       const formData = new FormData();
-        formData.append("_method", "PUT");
-        formData.append("name", this.form.name);
-        formData.append("email", this.form.email);
-        if (this.form.profile_pic) {
-          formData.append("profile_pic", this.form.profile_pic);
-        }
+  formData.append("_method", "PUT"); 
+  formData.append("name", this.form.name);
+  formData.append("email", this.form.email);
+  if (this.form.profile_pic) {
+    formData.append("profile_pic", this.form.profile_pic);
+  }
 
          const token = localStorage.getItem("auth_token");
-         const res = await axios.put("/api/admin/profile", formData, {
-           headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${token}`,
-           },
-         });
+  const res = await axios.post("/api/admin/profile", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
         this.admin = res.data.admin;
         this.previewPic = null;

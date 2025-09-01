@@ -68,7 +68,6 @@ if (!token) router.push("/login");
 
 const toast = useToast();
 
-
 const fetchDresses = async () => {
   try {
     const res = await axios.get("/api/dresses", {
@@ -76,7 +75,7 @@ const fetchDresses = async () => {
     });
     dresses.value = res.data;
   } catch (err) {
-    toast.error(" Failed to fetch dresses!");
+    toast.error("Failed to fetch dresses!");
   }
 };
 
@@ -103,28 +102,27 @@ const handleFormSubmit = async (formData) => {
 
   try {
     if (isEdit.value) {
-      await axios.post(`/api/dresses/${formData.id}?_method=PUT`, data, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success(" Dress updated successfully!");
+      const res = await axios.post(
+        `/api/dresses/${formData.id}?_method=PUT`,
+        data,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success("Dress updated successfully!");
     } else {
       const res = await axios.post("/api/dresses", data, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      dresses.value.push(res.data);
-      toast.success(" Dress added successfully!");
+      toast.success("Dress added successfully!");
     }
     fetchDresses();
     closeForm();
   } catch (err) {
-    toast.error(" Failed to save dress!");
+    toast.error("Failed to save dress!");
   }
 };
 
-
 const confirmDelete = (id) => {
-  let confirmToastId; // store the toast id
-
+  let confirmToastId;
   confirmToastId = toast(
     (props) =>
       h("div", { class: "p-2" }, [
@@ -133,8 +131,7 @@ const confirmDelete = (id) => {
           h(
             "button",
             {
-              class:
-                "px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition",
+              class: "px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition",
               onClick: async () => {
                 try {
                   await axios.delete(`/api/dresses/${id}`, {
@@ -145,17 +142,15 @@ const confirmDelete = (id) => {
                 } catch (err) {
                   toast.error("Failed to delete dress!");
                 }
-                toast.dismiss(confirmToastId); // close the confirm toast
+                toast.dismiss(confirmToastId);
               },
             },
             "Yes, Delete"
           ),
-
           h(
             "button",
             {
-              class:
-                "px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 transition",
+              class: "px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 transition",
               onClick: () => {
                 toast.info("Deletion cancelled");
                 toast.dismiss(confirmToastId);
@@ -165,11 +160,7 @@ const confirmDelete = (id) => {
           ),
         ]),
       ]),
-    {
-      timeout: false, // keep open until user clicks
-      closeOnClick: false,
-      draggable: false,
-    }
+    { timeout: false, closeOnClick: false, draggable: false }
   );
 };
 

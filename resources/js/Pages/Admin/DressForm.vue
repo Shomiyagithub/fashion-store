@@ -38,7 +38,8 @@
           <label>Image:</label>
           <input type="file" @change="handleImage" />
           <div v-if="previewImage" class="preview">
-            <img :src="previewImage" alt="Preview" />
+            <img v-if="previewImage" :src="previewImage" alt="Preview" />
+
           </div>
         </div>
 
@@ -86,15 +87,16 @@ const resetForm = () => {
   };
   previewImage.value = null;
 };
-
 watch(() => props.dress, (newVal) => {
   if (newVal) {
     localForm.value = { ...newVal };
-    previewImage.value = newVal.image_url || null;
+    previewImage.value = newVal.image_url || null; 
   } else {
     resetForm();
   }
 }, { immediate: true });
+
+
 
 const handleImage = (e) => {
   const file = e.target.files[0];
