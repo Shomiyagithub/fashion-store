@@ -112,12 +112,16 @@ export default {
         console.error("Failed to fetch dresses", err);
       }
     },
-    addToCart(item) {
-      this.modalItem = item;
-      this.quantity = 1;
-      this.selectedSize = "";
-      this.showCartModal = true;
-    },
+   addToCart(item) {
+  this.modalItem = {
+    ...item,
+    price: Number(item.price), 
+  };
+  this.quantity = 1;
+  this.selectedSize = "";
+  this.showCartModal = true;
+},
+
     closeCartModal() {
       this.showCartModal = false;
     },

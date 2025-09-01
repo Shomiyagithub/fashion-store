@@ -1,16 +1,15 @@
 <template>
   <div class="accessories-page">
   <section class="accessories">
-    <h2 class="section-title">{{ $t("Accessories") }}</h2>
-    <div class="Accessories-grid">
-      <div class="Accessory-card" v-for="accessory in paginatedAccessories" :key="accessory.id">
-        <img :src="accessory.image" :alt="accessory.name" />
-        <h3>{{ accessory.name }}</h3>
-        <p class="price">Rs {{ accessory.price }}</p>
-        <button @click="addToCart(accessory)">{{ $t("Add to Cart") }}</button>
-      </div>
+   <h2 class="section-title">{{ $t("Accessories") }}</h2>
+  <div class="Accessories-grid">
+    <div class="Accessory-card" v-for="accessory in paginatedAccessories" :key="accessory.id">
+      <img v-if="accessory.image_url" :src="accessory.image_url" :alt="accessory.name" />
+      <h3>{{ accessory.name }}</h3>
+      <p class="price">Rs {{ accessory.price }}</p>
+      <button @click="addToCart(accessory)">{{ $t("Add to Cart") }}</button>
     </div>
-
+  </div>
 
       <div class="d-flex justify-content-center mt-4">
         <b-pagination
@@ -95,20 +94,7 @@ export default {
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      accessories: [
-  { id: 201, name: "Sole Sneakers", price: 1800.0, image: asImage },
-  { id: 202, name: "Black Heels", price: 2200.0, image: bracImage },
-  { id: 203, name: "Stone Flats", price: 3200.0, image: as6Image },
-  { id: 204, name: "White Sandal", price: 1500.0, image: as1Image },
-  { id: 205, name: "Leather Flats", price: 1900.0, image: as3Image },
-  { id: 206, name: "Stylish Slippers", price: 1200.0, image: as6Image },
-  { id: 207, name: "Stone Heels", price: 3300.0, image: brac1Image  },
-  { id: 208, name: "Comfy Sandel", price: 2500.0, image: asImage },
-  { id: 209, name: "White Flats", price: 2100.0, image: as6Image },
-  { id: 210, name: "Classic Slippers", price: 2000.0, image: as5Image },
-  { id: 211, name: "High Heels", price: 3400.0, image: bracImage },
-  { id: 212, name: "Summer Sandel", price: 2200.0, image: as3Image },
-],
+      accessories: [],
    };
   },
   computed: {
@@ -126,12 +112,23 @@ export default {
 
   },
   methods: {
-    addToCart(item) {
-      this.modalItem = item;
-      this.quantity = 1;
-      this.selectedSize = "";
-      this.showCartModal = true;
-    },
+     async fetchAccessories() {
+    try {
+      const res = await axios.get("/api/accessories"); // public route
+      this.accessories = res.data;
+    } catch (err) {
+      console.error("Failed to fetch accessories", err);
+    }
+  },
+       addToCart(item) {
+  this.modalItem = {
+    ...item,
+    price: Number(item.price),
+  };
+  this.quantity = 1;
+  this.selectedSize = "";
+  this.showCartModal = true;
+},
     closeCartModal() {
       this.showCartModal = false;
     },
@@ -168,6 +165,9 @@ export default {
   this.showCartModal = false;
 },
   },
+  mounted() {
+  this.fetchAccessories();
+},
 };
 </script>
 

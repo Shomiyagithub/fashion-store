@@ -6,17 +6,22 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\DressController;
+use App\Http\Controllers\Admin\AccessoryController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 
+// Public dress routes
 Route::get('/dresses', [DressController::class, 'index']);
-Route::get('/dresses/{dress}', [DressController::class, 'show']); 
+Route::get('/dresses/{dress}', [DressController::class, 'show']);
+Route::get('/accessories', [AccessoryController::class, 'index']);
 
 // Public auth routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+// Authenticated routes
 Route::middleware('auth:sanctum')->group(function () {
+
     // User profile
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
@@ -25,23 +30,34 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Admin-only routes
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+
         // Admin profile
-        Route::get('/admin/profile', [AdminProfileController::class, 'show']);
-        Route::put('/admin/profile', [AdminProfileController::class, 'update']);
+        Route::get('/profile', [AdminProfileController::class, 'show']);
+        Route::put('/profile', [AdminProfileController::class, 'update']);
 
         // Admin dresses
+        Route::get('/dresses', [DressController::class, 'index']);
         Route::post('/dresses', [DressController::class, 'store']);
         Route::put('/dresses/{dress}', [DressController::class, 'update']);
         Route::delete('/dresses/{dress}', [DressController::class, 'destroy']);
 
-        // Customers
-        Route::get('/admin/customers', [AdminCustomerController::class, 'index']);
-        Route::put('/admin/customers/{id}', [AdminCustomerController::class, 'update']);
-        Route::delete('/admin/customers/{id}', [AdminCustomerController::class, 'destroy']);
+        // Admin accessories
+        Route::get('accessories', [AccessoryController::class, 'index']);
+        Route::post('accessories', [AccessoryController::class, 'store']);
+        Route::get('accessories/{accessory}', [AccessoryController::class, 'show']);
+        Route::put('accessories/{accessory}', [AccessoryController::class, 'update']);
+        Route::delete('accessories/{accessory}', [AccessoryController::class, 'destroy']);
+
+        // Admin customers
+        Route::get('/customers', [AdminCustomerController::class, 'index']);
+        Route::put('/customers/{id}', [AdminCustomerController::class, 'update']);
+        Route::delete('/customers/{id}', [AdminCustomerController::class, 'destroy']);
 
         // Roles & permissions
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('permissions', PermissionController::class);
+
     });
+
 });

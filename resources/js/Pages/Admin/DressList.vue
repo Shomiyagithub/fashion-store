@@ -164,7 +164,8 @@ const confirmDelete = (id) => {
   );
 };
 
-onMounted(fetchDresses);
+onMounted
+(fetchDresses);
 </script>
 
 <style scoped>
