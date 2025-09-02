@@ -25,6 +25,12 @@
       <span class="text">Accessories</span>
     </router-link>
   </li>
+       <li>
+    <router-link to="/admin/bags">
+      <span class="icon"></span>
+      <span class="text">Bags</span>
+    </router-link>
+  </li>
         <li>
           <router-link to="/admin/orders">
             <span class="icon"></span>

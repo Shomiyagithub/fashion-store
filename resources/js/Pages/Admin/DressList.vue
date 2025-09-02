@@ -103,13 +103,13 @@ const handleFormSubmit = async (formData) => {
   try {
     if (isEdit.value) {
       const res = await axios.post(
-        `/api/dresses/${formData.id}?_method=PUT`,
+        `/api/admin/dresses/${formData.id}?_method=PUT`,
         data,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       toast.success("Dress updated successfully!");
     } else {
-      const res = await axios.post("/api/dresses", data, {
+      const res = await axios.post("/api/admin/dresses", data, {
         headers: { Authorization: `Bearer ${token}` },
       });
       toast.success("Dress added successfully!");

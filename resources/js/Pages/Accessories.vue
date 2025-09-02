@@ -114,7 +114,7 @@ export default {
   methods: {
      async fetchAccessories() {
     try {
-      const res = await axios.get("/api/accessories"); // public route
+      const res = await axios.get("/api/accessories"); 
       this.accessories = res.data;
     } catch (err) {
       console.error("Failed to fetch accessories", err);

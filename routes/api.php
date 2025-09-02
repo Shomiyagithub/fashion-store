@@ -7,13 +7,14 @@ use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\DressController;
 use App\Http\Controllers\Admin\AccessoryController;
+use App\Http\Controllers\Admin\BagController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 
 // Public dress routes
 Route::get('/dresses', [DressController::class, 'index']);
-Route::get('/dresses/{dress}', [DressController::class, 'show']);
 Route::get('/accessories', [AccessoryController::class, 'index']);
+Route::get('/bags', [BagController::class, 'index']);
 
 // Public auth routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -39,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Admin dresses
         Route::get('/dresses', [DressController::class, 'index']);
         Route::post('/dresses', [DressController::class, 'store']);
+        Route::get('/dresses/{dress}', [DressController::class, 'show']);
         Route::put('/dresses/{dress}', [DressController::class, 'update']);
         Route::delete('/dresses/{dress}', [DressController::class, 'destroy']);
 
@@ -48,6 +50,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('accessories/{accessory}', [AccessoryController::class, 'show']);
         Route::put('accessories/{accessory}', [AccessoryController::class, 'update']);
         Route::delete('accessories/{accessory}', [AccessoryController::class, 'destroy']);
+
+        // Admin Bags
+        Route::get('bags', [BagController::class, 'index']);
+        Route::post('bags', [BagController::class, 'store']);
+        Route::get('bags/{bag}', [BagController::class, 'show']);
+        Route::put('bags/{bag}', [BagController::class, 'update']);
+        Route::delete('bags/{bag}', [BagController::class, 'destroy']);
 
         // Admin customers
         Route::get('/customers', [AdminCustomerController::class, 'index']);
@@ -61,3 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 });
+
+
+
+

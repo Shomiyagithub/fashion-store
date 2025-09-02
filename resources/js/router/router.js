@@ -26,6 +26,7 @@ const routes = [
     children: [
       { path: "dresses", name: "DressList", component: () => import("../Pages/Admin/DressList.vue") },
       { path: "accessories", name: "AccessoriesList", component: () => import("../Pages/Admin/AccessoriesList.vue") },
+      { path: "bags", name: "BagList", component: () => import("../Pages/Admin/BagList.vue") },
       { path: "orders", name: "Orders", component: () => import("../Pages/Admin/Orders.vue") },
       { path: "userprofile", name: "Userprofile", component: () => import("../Pages/Admin/Userprofile.vue") },
       { path: "customers", name: "Customers", component: () => import("../Pages/Admin/Customers.vue") },

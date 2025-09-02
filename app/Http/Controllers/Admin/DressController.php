@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class DressController extends Controller
 {
-   
+
     public function index()
     {
         $dresses = Dress::all()->map(function ($dress) {
@@ -69,6 +69,7 @@ class DressController extends Controller
             'image_url' => $dress->image ? asset('storage/' . $dress->image) : null,
         ]);
     }
+
 
     // Update dress
     public function update(Request $request, Dress $dress)

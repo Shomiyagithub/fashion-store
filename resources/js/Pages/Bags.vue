@@ -4,11 +4,11 @@
     <h2 class="section-title">{{ $t("Bags") }}</h2>
     <div class="Bags-grid">
       <div class="Bag-card" v-for="bag in paginatedBags" :key="bag.id">
-        <img :src="bag.image" :alt="bag.name" />
-        <h3>{{ bag.name }}</h3>
-        <p class="price">Rs {{ bag.price }}</p>
-        <button @click="addToCart(bag)">{{ $t("Add to Cart") }}</button>
-      </div>
+  <img v-if="bag.image_url" :src="bag.image_url" :alt="bag.name" class="bag-image" />
+  <h3>{{ bag.name }}</h3>
+  <p class="price">Rs {{ bag.price }}</p>
+  <button @click="addToCart(bag)">{{ $t("Add to Cart") }}</button>
+</div>
     </div>
 
 
@@ -72,20 +72,11 @@
 
 <script>
 import { BPagination } from "bootstrap-vue-next";
+import axios from "axios";
 
-import bagImage from "@/assets/bag.png";
-import b3Image from "@/assets/b3.png";
-import b4Image from "@/assets/b4.png";
-import bImage from "@/assets/b.png";
-import b1Image from "@/assets/b1.png";
-import b5Image from "@/assets/b5.png";
-import b6Image from "@/assets/b6.png";
-import b7Image from "@/assets/b7.png";
 export default {
   name: "BagsPage",
-  components: {
-    BPagination,
-  },
+  components: { BPagination },
   data() {
     return {
       selectedCategory: "",
@@ -95,81 +86,62 @@ export default {
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      bags: [
-  { id: 201, name: "Sole Sneakers", price: 1800.0, image: b4Image },
-  { id: 202, name: "Black Heels", price: 2200.0, image: b3Image },
-  { id: 203, name: "Stone Flats", price: 3200.0, image: bagImage },
-  { id: 204, name: "White Sandal", price: 1500.0, image: b6Image },
-  { id: 205, name: "Leather Flats", price: 1900.0, image: b7Image },
-  { id: 206, name: "Stylish Slippers", price: 1200.0, image: bImage },
-  { id: 207, name: "Stone Heels", price: 3300.0, image: b5Image  },
-  { id: 208, name: "Comfy Sandel", price: 2500.0, image: b1Image },
-  { id: 209, name: "White Flats", price: 2100.0, image: bagImage },
-  { id: 210, name: "Classic Slippers", price: 2000.0, image: b4Image },
-  { id: 211, name: "High Heels", price: 3400.0, image: bImage },
-  { id: 212, name: "Summer Sandel", price: 2400.0, image: b3Image },
-],
+      bags: [],
    };
   },
   computed: {
     filteredBags() {
       if (!this.selectedCategory) return this.bags;
-      return this.bags.filter(
-        (item) => item.name === this.selectedCategory
-      );
+      return this.bags.filter((item) => item.name === this.selectedCategory);
     },
-
-  paginatedBags() {
-  const start = (this.currentPage - 1) * this.perPage;
-  return this.filteredBags.slice(start, start + this.perPage);
-}
-
+    paginatedBags() {
+      const start = (this.currentPage - 1) * this.perPage;
+      return this.filteredBags.slice(start, start + this.perPage);
+    }
   },
   methods: {
+    async fetchBags() {
+      try {
+        const res = await axios.get("/api/bags");
+        this.bags = res.data;
+      } catch (err) {
+        console.error("Failed to fetch bags", err);
+      }
+    },
     addToCart(item) {
-      this.modalItem = item;
+      this.modalItem = { ...item, price: Number(item.price) };
       this.quantity = 1;
       this.selectedSize = "";
       this.showCartModal = true;
     },
-    closeCartModal() {
+    closeCartModal() { this.showCartModal = false; },
+    increaseQuantity() { this.quantity++; },
+    decreaseQuantity() { if (this.quantity > 1) this.quantity--; },
+    confirmAddToCart() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existingIndex = cart.findIndex(
+        (i) => i.id === this.modalItem.id && i.selectedSize === this.selectedSize
+      );
+
+      if (existingIndex !== -1) {
+        cart[existingIndex].quantity += this.quantity;
+      } else {
+        cart.push({
+          ...this.modalItem,
+          selectedSize: this.selectedSize,
+          quantity: this.quantity,
+        });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("cart-updated"));
       this.showCartModal = false;
     },
-    increaseQuantity() {
-      this.quantity++;
-    },
-    decreaseQuantity() {
-      if (this.quantity > 1) this.quantity--;
-    },
-    confirmAddToCart() {
-  let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-  const existingIndex = cart.findIndex(
-    (categoryid) =>
-      categoryid.id === this.modalItem.id &&
-      categoryid.selectedSize === this.selectedSize
-  );
-
-  if (existingIndex !== -1) {
-    cart[existingIndex].quantity += this.quantity;
-  } else {
-    cart.push({
-      ...this.modalItem,
-      selectedSize: this.selectedSize,
-      quantity: this.quantity,
-    });
-  }
-
-  localStorage.setItem("cart", JSON.stringify(cart));
-
-
-  window.dispatchEvent(new Event("cart-updated"));
-
-  this.showCartModal = false;
-},
   },
+  mounted() {
+    this.fetchBags(); },
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css');
