@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\DressController;
 use App\Http\Controllers\Admin\AccessoryController;
 use App\Http\Controllers\Admin\BagController;
+use App\Http\Controllers\Admin\ShoeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\PermissionController;
 Route::get('/dresses', [DressController::class, 'index']);
 Route::get('/accessories', [AccessoryController::class, 'index']);
 Route::get('/bags', [BagController::class, 'index']);
+Route::get('/shoes', [ShoeController::class, 'index']);
 
 // Public auth routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -57,6 +59,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('bags/{bag}', [BagController::class, 'show']);
         Route::put('bags/{bag}', [BagController::class, 'update']);
         Route::delete('bags/{bag}', [BagController::class, 'destroy']);
+
+
+        // Admin Shoes
+        Route::get('shoes', [ShoeController::class, 'index']);
+        Route::post('shoes', [ShoeController::class, 'store']);
+        Route::get('shoes/{shoe}', [ShoeController::class, 'show']);
+        Route::put('shoes/{shoe}', [ShoeController::class, 'update']);
+        Route::delete('shoes/{shoe}', [ShoeController::class, 'destroy']);
 
         // Admin customers
         Route::get('/customers', [AdminCustomerController::class, 'index']);

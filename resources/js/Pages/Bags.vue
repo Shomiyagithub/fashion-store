@@ -109,11 +109,14 @@ export default {
       }
     },
     addToCart(item) {
-      this.modalItem = { ...item, price: Number(item.price) };
-      this.quantity = 1;
-      this.selectedSize = "";
-      this.showCartModal = true;
-    },
+  this.modalItem = {
+    ...item,
+    price: Number(item.price),
+  };
+  this.quantity = 1;
+  this.selectedSize = "";
+  this.showCartModal = true;
+},
     closeCartModal() { this.showCartModal = false; },
     increaseQuantity() { this.quantity++; },
     decreaseQuantity() { if (this.quantity > 1) this.quantity--; },

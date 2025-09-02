@@ -4,11 +4,11 @@
     <h2 class="section-title">{{ $t("Shoes") }}</h2>
     <div class="Shoes-grid">
       <div class="Shoe-card" v-for="shoe in paginatedShoes" :key="shoe.id">
-        <img :src="shoe.image" :alt="shoe.name" />
-        <h3>{{ shoe.name }}</h3>
-        <p class="price">Rs {{ shoe.price }}</p>
-        <button @click="addToCart(shoe)">{{ $t("Add to Cart") }}</button>
-      </div>
+  <img v-if="shoe.image_url" :src="shoe.image_url" :alt="shoe.name" class="shoe-image" />
+  <h3>{{ shoe.name }}</h3>
+  <p class="price">Rs {{ shoe.price }}</p>
+  <button @click="addToCart(shoe)">{{ $t("Add to Cart") }}</button>
+</div>
     </div>
 
 
@@ -92,20 +92,7 @@ export default {
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      shoes: [
-  { id: 201, name: "Sole Sneakers", price: 1800.0, image: sho2Image },
-  { id: 202, name: "Black Heels", price: 2200.0, image: sho3Image },
-  { id: 203, name: "Stone Flats", price: 3200.0, image: sho4Image },
-  { id: 204, name: "White Sandal", price: 1500.0, image: sho5Image },
-  { id: 205, name: "Leather Flats", price: 1900.0, image: sho7Image },
-  { id: 206, name: "Stylish Slippers", price: 1200.0, image: sho4Image },
-  { id: 207, name: "Stone Heels", price: 3300.0, image: sho2Image  },
-  { id: 208, name: "Comfy Sandel", price: 2500.0, image: sho3Image },
-  { id: 209, name: "White Flats", price: 2100.0, image: sho7Image },
-  { id: 210, name: "Classic Slippers", price: 2000.0, image: sho4Image },
-  { id: 211, name: "High Heels", price: 3400.0, image: sho2Image },
-  { id: 212, name: "Summer Sandel", price: 2200.0, image: sho3Image },
-],
+      shoes: [],
    };
   },
   computed: {
@@ -123,12 +110,23 @@ export default {
 
   },
   methods: {
-    addToCart(item) {
-      this.modalItem = item;
-      this.quantity = 1;
-      this.selectedSize = "";
-      this.showCartModal = true;
+     async fetchShoes() {
+      try {
+        const res = await axios.get("/api/shoes");
+        this.shoes = res.data;
+      } catch (err) {
+        console.error("Failed to fetch shoes", err);
+      }
     },
+     addToCart(item) {
+  this.modalItem = {
+    ...item,
+    price: Number(item.price),
+  };
+  this.quantity = 1;
+  this.selectedSize = "";
+  this.showCartModal = true;
+},
     closeCartModal() {
       this.showCartModal = false;
     },
@@ -166,6 +164,8 @@ export default {
 },
 
   },
+    mounted() {
+    this.fetchShoes(); },
 };
 </script>
 

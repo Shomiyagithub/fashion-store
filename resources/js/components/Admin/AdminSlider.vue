@@ -31,6 +31,12 @@
     </router-link>
   </li>
   <li>
+    <router-link to="/admin/shoes">
+      <span class="icon"></span>
+      <span class="text">Shoes</span>
+    </router-link>
+  </li>
+  <li>
     <router-link to="/admin/orders">
       <span class="icon"></span>
       <span class="text">Orders</span>
