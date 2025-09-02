@@ -17,10 +17,10 @@ class ShoeController extends Controller
                 'name' => $shoe->name,
                 'description' => $shoe->description,
                 'price' => $shoe->price,
+                'sale' => $shoe->sale,
                 'image_url' => $shoe->image ? asset('storage/' . $shoe->image) : null,
             ];
         });
-
         return response()->json($shoes);
     }
 
@@ -30,34 +30,24 @@ class ShoeController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('shoes', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('shoes', 'public');
         }
 
         $shoe = Shoe::create($validated);
-
-        return response()->json([
-            'id' => $shoe->id,
-            'name' => $shoe->name,
-            'description' => $shoe->description,
-            'price' => $shoe->price,
-            'image_url' => $shoe->image ? asset('storage/' . $shoe->image) : null,
-        ], 201);
+        $shoe->image_url = $shoe->image ? asset('storage/' . $shoe->image) : null;
+        return response()->json($shoe, 201);
     }
 
     public function show(Shoe $shoe)
     {
-        return response()->json([
-            'id' => $shoe->id,
-            'name' => $shoe->name,
-            'description' => $shoe->description,
-            'price' => $shoe->price,
-            'image_url' => $shoe->image ? asset('storage/' . $shoe->image) : null,
-        ]);
+        $shoe->image_url = $shoe->image ? asset('storage/' . $shoe->image) : null;
+        return response()->json($shoe);
     }
 
     public function update(Request $request, Shoe $shoe)
@@ -66,26 +56,21 @@ class ShoeController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
             if ($shoe->image && Storage::disk('public')->exists($shoe->image)) {
                 Storage::disk('public')->delete($shoe->image);
             }
-            $path = $request->file('image')->store('shoes', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('shoes', 'public');
         }
 
         $shoe->update($validated);
-
-        return response()->json([
-            'id' => $shoe->id,
-            'name' => $shoe->name,
-            'description' => $shoe->description,
-            'price' => $shoe->price,
-            'image_url' => $shoe->image ? asset('storage/' . $shoe->image) : null,
-        ]);
+        $shoe->image_url = $shoe->image ? asset('storage/' . $shoe->image) : null;
+        return response()->json($shoe);
     }
 
     public function destroy(Shoe $shoe)
@@ -96,4 +81,6 @@ class ShoeController extends Controller
         $shoe->delete();
         return response()->noContent();
     }
+
+ 
 }

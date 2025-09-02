@@ -12,30 +12,26 @@
       <span class="text">Dashboard</span>
     </router-link>
   </li>
-  <li>
-    <router-link to="/admin/dresses">
-      <span class="icon"></span>
-      <span class="text">Dresses</span>
-    </router-link>
-  </li>
-  <li>
-    <router-link to="/admin/accessories">
-      <span class="icon"></span>
-      <span class="text">Accessories</span>
-    </router-link>
-  </li>
-  <li>
-    <router-link to="/admin/bags">
-      <span class="icon"></span>
-      <span class="text">Bags</span>
-    </router-link>
-  </li>
-  <li>
-    <router-link to="/admin/shoes">
-      <span class="icon"></span>
-      <span class="text">Shoes</span>
-    </router-link>
-  </li>
+       <li class="submenu">
+  <a href="javascript:void(0)" @click="toggleProductsMenu">
+    <span class="icon"></span>
+    <span class="text">Products</span>
+  </a>
+  <ul v-if="productsMenuOpen" class="submenu-list">
+    <li>
+      <router-link to="/admin/dresses">Dresses</router-link>
+    </li>
+    <li>
+      <router-link to="/admin/accessories">Accessories</router-link>
+    </li>
+    <li>
+      <router-link to="/admin/bags">Bags</router-link>
+    </li>
+    <li>
+      <router-link to="/admin/shoes">Shoes</router-link>
+    </li>
+  </ul>
+</li>
   <li>
     <router-link to="/admin/orders">
       <span class="icon"></span>
@@ -86,6 +82,7 @@ import { ref } from 'vue'
 
 const sidebarOpen = ref(false)
 const rolesDropdown = ref(false)
+const productsMenuOpen = ref(false)
 </script>
 
 
@@ -180,13 +177,6 @@ const rolesDropdown = ref(false)
   margin: 5px 0;
 }
 
-.submenu li a {
-  display: block;
-  padding: 6px 10px;
-  color: #ddd;
-  text-decoration: none;
-  border-radius: 6px;
-}
 
 .submenu li a.router-link-active {
   background: #374151;

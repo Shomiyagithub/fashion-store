@@ -17,10 +17,10 @@ class AccessoryController extends Controller
                 'name' => $accessory->name,
                 'description' => $accessory->description,
                 'price' => $accessory->price,
+                'sale' => $accessory->sale,
                 'image_url' => $accessory->image ? asset('storage/' . $accessory->image) : null,
             ];
         });
-
         return response()->json($accessories);
     }
 
@@ -30,73 +30,56 @@ class AccessoryController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('accessories', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('accessories', 'public');
         }
 
         $accessory = Accessory::create($validated);
-
-        return response()->json([
-            'id' => $accessory->id,
-            'name' => $accessory->name,
-            'description' => $accessory->description,
-            'price' => $accessory->price,
-            'image_url' => $accessory->image ? asset('storage/' . $accessory->image) : null,
-        ], 201);
+        $accessory->image_url = $accessory->image ? asset('storage/' . $accessory->image) : null;
+        return response()->json($accessory, 201);
     }
 
     public function show(Accessory $accessory)
     {
-        return response()->json([
-            'id' => $accessory->id,
-            'name' => $accessory->name,
-            'description' => $accessory->description,
-            'price' => $accessory->price,
-            'image_url' => $accessory->image ? asset('storage/' . $accessory->image) : null,
-        ]);
+        $accessory->image_url = $accessory->image ? asset('storage/' . $accessory->image) : null;
+        return response()->json($accessory);
     }
 
     public function update(Request $request, Accessory $accessory)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'required|numeric',
-        'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
-    ]);
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric',
+            'sale' => 'required|in:0,1',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
+        ]);
+        $validated['sale'] = $request->boolean('sale');
 
-    
-    if ($request->hasFile('image')) {
-        if ($accessory->image && Storage::disk('public')->exists($accessory->image)) {
-            Storage::disk('public')->delete($accessory->image);
+        if ($request->hasFile('image')) {
+            if ($accessory->image && Storage::disk('public')->exists($accessory->image)) {
+                Storage::disk('public')->delete($accessory->image);
+            }
+            $validated['image'] = $request->file('image')->store('accessories', 'public');
         }
 
-        $path = $request->file('image')->store('accessories', 'public');
-        $validated['image'] = $path;
+        $accessory->update($validated);
+        $accessory->image_url = $accessory->image ? asset('storage/' . $accessory->image) : null;
+        return response()->json($accessory);
     }
-
-    $accessory->update($validated);
-
-    return response()->json([
-        'id' => $accessory->id,
-        'name' => $accessory->name,
-        'description' => $accessory->description,
-        'price' => $accessory->price,
-        'image_url' => $accessory->image ? asset('storage/' . $accessory->image) : null,
-    ]);
-}
 
     public function destroy(Accessory $accessory)
     {
         if ($accessory->image && Storage::disk('public')->exists($accessory->image)) {
             Storage::disk('public')->delete($accessory->image);
         }
-
         $accessory->delete();
         return response()->noContent();
     }
+
 }

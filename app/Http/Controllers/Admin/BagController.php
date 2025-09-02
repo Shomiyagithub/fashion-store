@@ -17,10 +17,10 @@ class BagController extends Controller
                 'name' => $bag->name,
                 'description' => $bag->description,
                 'price' => $bag->price,
+                'sale' => $bag->sale,
                 'image_url' => $bag->image ? asset('storage/' . $bag->image) : null,
             ];
         });
-
         return response()->json($bags);
     }
 
@@ -30,34 +30,24 @@ class BagController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('bags', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('bags', 'public');
         }
 
         $bag = Bag::create($validated);
-
-        return response()->json([
-            'id' => $bag->id,
-            'name' => $bag->name,
-            'description' => $bag->description,
-            'price' => $bag->price,
-            'image_url' => $bag->image ? asset('storage/' . $bag->image) : null,
-        ], 201);
+        $bag->image_url = $bag->image ? asset('storage/' . $bag->image) : null;
+        return response()->json($bag, 201);
     }
 
     public function show(Bag $bag)
     {
-        return response()->json([
-            'id' => $bag->id,
-            'name' => $bag->name,
-            'description' => $bag->description,
-            'price' => $bag->price,
-            'image_url' => $bag->image ? asset('storage/' . $bag->image) : null,
-        ]);
+        $bag->image_url = $bag->image ? asset('storage/' . $bag->image) : null;
+        return response()->json($bag);
     }
 
     public function update(Request $request, Bag $bag)
@@ -66,26 +56,21 @@ class BagController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
             if ($bag->image && Storage::disk('public')->exists($bag->image)) {
                 Storage::disk('public')->delete($bag->image);
             }
-            $path = $request->file('image')->store('bags', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('bags', 'public');
         }
 
         $bag->update($validated);
-
-        return response()->json([
-            'id' => $bag->id,
-            'name' => $bag->name,
-            'description' => $bag->description,
-            'price' => $bag->price,
-            'image_url' => $bag->image ? asset('storage/' . $bag->image) : null,
-        ]);
+        $bag->image_url = $bag->image ? asset('storage/' . $bag->image) : null;
+        return response()->json($bag);
     }
 
     public function destroy(Bag $bag)
@@ -96,4 +81,6 @@ class BagController extends Controller
         $bag->delete();
         return response()->noContent();
     }
+
+  
 }

@@ -13,30 +13,26 @@
             <span class="text">Dashboard</span>
           </router-link>
         </li>
-        <li>
-          <router-link to="/admin/dresses">
-            <span class="icon"></span>
-            <span class="text">Dresses</span>
-          </router-link>
-        </li>
-         <li>
-    <router-link to="/admin/accessories">
-      <span class="icon"></span>
-      <span class="text">Accessories</span>
-    </router-link>
-  </li>
-       <li>
-    <router-link to="/admin/bags">
-      <span class="icon"></span>
-      <span class="text">Bags</span>
-    </router-link>
-  </li>
-  <li>
-    <router-link to="/admin/shoes">
-      <span class="icon"></span>
-      <span class="text">Shoes</span>
-    </router-link>
-  </li>
+             <li class="submenu">
+  <a href="javascript:void(0)" @click="toggleProductsMenu">
+    <span class="icon"></span>
+    <span class="text">Products</span>
+  </a>
+  <ul v-if="productsMenuOpen" class="submenu-list">
+    <li>
+      <router-link to="/admin/dresses">Dresses</router-link>
+    </li>
+    <li>
+      <router-link to="/admin/accessories">Accessories</router-link>
+    </li>
+    <li>
+      <router-link to="/admin/bags">Bags</router-link>
+    </li>
+    <li>
+      <router-link to="/admin/shoes">Shoes</router-link>
+    </li>
+  </ul>
+</li>
         <li>
           <router-link to="/admin/orders">
             <span class="icon"></span>
@@ -64,7 +60,7 @@
          <li class="submenu">
   <a href="javascript:void(0)" @click="toggleRolesMenu">
     <span class="icon"></span>
-    <span class="text">Roles & Permissions</span>
+    <span class="text">Roles and Permissions</span>
   </a>
   <ul v-if="rolesMenuOpen" class="submenu-list">
     <li>
@@ -76,7 +72,7 @@
   </ul>
 </li>
 
-      </ul>
+  </ul>
     </aside>
 
     <div class="content">
@@ -152,7 +148,9 @@ const showProfileMenu = ref(false)
 const profileRef = ref(null)
 const sidebarOpen = ref(false)
 const rolesMenuOpen = ref(false)
+const productsMenuOpen = ref(false)
 
+const toggleProductsMenu = () => productsMenuOpen.value = !productsMenuOpen.value
 const toggleRolesMenu = () => rolesMenuOpen.value = !rolesMenuOpen.value
 const toggleProfileMenu = () => showProfileMenu.value = !showProfileMenu.value
 const closeProfileMenu = () => showProfileMenu.value = false
@@ -366,6 +364,24 @@ border: none;
 .dropdown-menu button:hover {
 background: #dc2626;
 }
+.submenu-list {
+  list-style: none;
+  padding-left: 20px; 
+  margin: 5px 0;
+}
+.submenu-list li {
+  margin: 6px 0;
+}
+.submenu-list li a {
+  color: #d1d5db;
+  font-size: 14px;
+  text-decoration: none;
+}
+.submenu-list li a.router-link-active {
+  color: white;
+  font-weight: bold;
+}
+
 
 .page-content {
 padding: 30px 20px;
@@ -403,58 +419,55 @@ margin-bottom: 10px;
 .card .icon {
 font-size: 28px;
  }
-.trend {
-display: block;
-font-size: 12px;
-color: #6b7280;
-margin-top: 5px;
- }
-.trend.up {
-color: #16a34a;
-}
-.trend.down {
-color: #dc2626;
-}
 
-.submenu > a {
+
+.submenu  a, .dropdown-toggle {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
   cursor: pointer;
   padding: 10px 12px;
   color: white;
   border-radius: 6px;
+  position: relative;
 }
 
-.submenu-list {
-  list-style: none;
-  padding-left: 20px;
-  margin: 5px 0;
+.submenu  a .text, .dropdown-toggle .text {
+  flex: 1;
+  min-width: 120px;
 }
 
-.submenu-list li {
-  margin: 6px 0;
+.submenu  a .arrow, .dropdown-toggle .arrow {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  transition: transform 0.3s;
 }
-
-.submenu-list li a {
-  color: #d1d5db;
-  font-size: 14px;
-}
-.submenu-list li a.router-link-active {
-  color: white;
-  font-weight: bold;
-}
-
 
 @media (max-width: 1024px) {
-  .sidebar { transform: translateX(-100%); }
-  .sidebar.open { transform: translateX(0); }
-  .content { margin-left: 0; }
-  .hamburger { display: inline-block; }
-  .close-btn { display: inline-block; }
+  .sidebar {
+transform: translateX(-100%);
+}
+  .sidebar.open {
+transform: translateX(0);
+}
+  .content {
+margin-left: 0;
+}
+  .hamburger {
+display: inline-block;
+}
+  .close-btn {
+display: inline-block;
+}
 }
 @media (max-width: 768px) {
-  .dashboard-cards { flex-direction: column; }
-  .navbar { justify-content: space-between; }
+  .dashboard-cards {
+flex-direction: column;
+}
+  .navbar {
+justify-content: space-between;
+}
 }
 </style>

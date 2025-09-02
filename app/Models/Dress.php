@@ -15,6 +15,7 @@ class Dress extends Model
         'price',
         'size',
         'color',
+        'sale',
         'image',
 
     ];

@@ -43,6 +43,16 @@
           </div>
         </div>
 
+        <div class="form-group">
+          <label>Status:</label>
+          <label>
+            <input type="radio" value="1" v-model="localForm.sale" /> Sale
+          </label>
+          <label>
+            <input type="radio" value="0" v-model="localForm.sale" /> Not Sale
+          </label>
+        </div>
+
         <div class="modal-actions">
           <button type="submit" class="save-btn">{{ isEdit ? "Update" : "Save" }}</button>
           <button type="button" class="close-btn" @click="closeForm">Cancel</button>
@@ -70,6 +80,7 @@ const localForm = ref({
   price: "",
   size: "",
   color: "",
+  sale: "0",
   image: null
 });
 
@@ -83,14 +94,15 @@ const resetForm = () => {
     price: "",
     size: "",
     color: "",
+    sale: "0",
     image: null
   };
   previewImage.value = null;
 };
 watch(() => props.dress, (newVal) => {
   if (newVal) {
-    localForm.value = { ...newVal };
-    previewImage.value = newVal.image_url || null; 
+     localForm.value = { ...newVal, sale: newVal.sale ? "1" : "0" };
+    previewImage.value = newVal.image_url || null;
   } else {
     resetForm();
   }
@@ -215,6 +227,43 @@ background:#dc2626;
 }
 @media (max-width:768px){form
 {grid-template-columns:1fr;}}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 400;
+  color: #1f2937;
+  margin-bottom: 5px;
+}
+
+.form-group .radio-group {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.form-group input[type="radio"] {
+  accent-color: black;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.form-group .radio-label {
+  font-weight: 400;
+  color: #374151;
+  cursor: pointer;
+}
+
+.form-group .radio-label:hover {
+  color: #4f46e5;
+}
+
+
+
 
 
 </style>

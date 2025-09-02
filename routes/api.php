@@ -11,12 +11,19 @@ use App\Http\Controllers\Admin\BagController;
 use App\Http\Controllers\Admin\ShoeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\SaleController;
 
-// Public dress routes
+
+// Public routes
 Route::get('/dresses', [DressController::class, 'index']);
 Route::get('/accessories', [AccessoryController::class, 'index']);
 Route::get('/bags', [BagController::class, 'index']);
 Route::get('/shoes', [ShoeController::class, 'index']);
+
+
+
+Route::get('/sale', [SaleController::class, 'index']);
+
 
 // Public auth routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -61,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('bags/{bag}', [BagController::class, 'destroy']);
 
 
+
         // Admin Shoes
         Route::get('shoes', [ShoeController::class, 'index']);
         Route::post('shoes', [ShoeController::class, 'store']);
@@ -80,6 +88,9 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 });
+
+
+
 
 
 

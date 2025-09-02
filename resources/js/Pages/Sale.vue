@@ -3,14 +3,14 @@
   <section class="sale">
     <h2 class="section-title">{{ $t("Sale") }}</h2>
     <div class="Sale-grid">
-      <div class="Sale-card" v-for="sale in paginatedSale" :key="sale.id">
-        <img :src="sale.image" :alt="sale.name" />
-        <h3>{{ sale.name }}</h3>
-        <p class="price">Rs {{ sale.price }}</p>
-        <button @click="addToCart(sale)">{{ $t("Add to Cart") }}</button>
-      </div>
-    </div>
+     <div class="Sale-card" v-for="sale in paginatedSale" :key="sale.id">
+  <img v-if="sale.image_url" :src="sale.image_url" :alt="sale.name" class="sale-image" />
+  <h3>{{ sale.name }}</h3>
+  <p class="price">Rs {{ sale.price }}</p>
+  <button @click="addToCart(sale)">{{ $t("Add to Cart") }}</button>
+</div>
 
+    </div>
 
       <div class="d-flex justify-content-center mt-4">
         <b-pagination
@@ -72,24 +72,7 @@
 
 <script>
 import { BPagination } from "bootstrap-vue-next";
-
-import sho3Image from "@/assets/sho3.png";
-import sho4Image from "@/assets/sho4.png";
-import sho5Image from "@/assets/sho5.png";
-import sho7Image from "@/assets/sho7.png";
-import a3Image from "@/assets/a3.png";
-import a4Image from "@/assets/a4.png";
-import s4Image from "@/assets/s4.png";
-import p3Image from "@/assets/p3.png";
-import bImage from "@/assets/b.png";
-import b1Image from "@/assets/b1.png";
-import b5Image from "@/assets/b5.png";
-import b6Image from "@/assets/b6.png";
-import b7Image from "@/assets/b7.png";
-import as3Image from "@/assets/as3.png";
-import as5Image from "@/assets/as5.png";
-import asImage from "@/assets/as.png";
-import as1Image from "@/assets/as1.png";
+import axios from "axios";
 
 export default {
   name: "SalePage",
@@ -98,57 +81,42 @@ export default {
   },
   data() {
     return {
-       selectedCategory: "",
+      selectedCategory: "",
       currentPage: 1,
       perPage: 15,
       selectedSize: "",
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      sale: [
-  { id: 201, name: "Cute and breezy ", price: 2400.0, image: a4Image },
-  { id: 202, name: "Summer Sandel", price: 2400.0, image: b5Image },
-  { id: 203, name: "Black Heels", price: 2200.0, image: sho7Image },
-  { id: 204, name: "Stone Flats", price: 3200.0, image: as3Image },
-  { id: 205, name: "White Sandal", price: 1500.0, image: b6Image },
-  { id: 206, name: "Leather Flats", price: 1900.0, image: sho4Image },
-  { id: 207, name: "Best fit ", price: 1300.0, image: a3Image },
-  { id: 208, name: "Stone Heels", price: 3300.0, image: asImage  },
-  { id: 209, name: "Comfy Sandel", price: 2500.0, image: b1Image },
-  { id: 210, name: "White Flats", price: 2100.0, image: sho3Image },
-  { id: 211, name: "Summer Sandel", price: 2400.0, image: as1Image },
-  { id: 212, name: "Simple and breezy", price: 2900.0, image: p3Image },
-  { id: 213, name: "High Heels", price: 3400.0, image: bImage },
-  { id: 214, name: "Summer Sandel", price: 2400.0, image: as5Image },
-  { id: 215, name: "Comfy Sandel", price: 2500.0, image: b7Image },
-  { id: 216, name: "White Flats", price: 2100.0, image: sho5Image },
-  { id: 217, name: "Sleek fit ", price: 4200.0, image: s4Image },
-  { id: 218, name: "High Heels", price: 3400.0, image: bImage },
-  { id: 219, name: "Summer Sandel", price: 2400.0, image: as5Image },
-  { id: 216, name: "White Flats", price: 2100.0, image: sho5Image },
-  { id:220, name: "High Heels", price: 3400.0, image: bImage },
-  { id: 207, name: "Best fit ", price: 1300.0, image: a3Image },
-  { id: 208, name: "Stone Heels", price: 3300.0, image: asImage  },
-  { id: 210, name: "White Flats", price: 2100.0, image: sho3Image },
-
-],
-   };
+      sales: [],
+    };
   },
   computed: {
     filteredSale() {
-      if (!this.selectedCategory) return this.sale;
-      return this.sale.filter(
-        (item) => item.name === this.selectedCategory
-      );
+  if (!this.selectedCategory) return this.sales;
+  return this.sales.filter(item => item.type === this.selectedCategory);
+},
+
+paginatedSale() {
+      const start = (this.currentPage - 1) * this.perPage;
+      return this.filteredSale.slice(start, start + this.perPage);
     },
-
-  paginatedSale() {
-  const start = (this.currentPage - 1) * this.perPage;
-  return this.filteredSale.slice(start, start + this.perPage);
-}
-
   },
   methods: {
+ async fetchSale() {
+  try {
+    const res = await axios.get("/api/sale");
+    this.sales = [
+      ...res.data.bags,
+      ...res.data.shoes,
+      ...res.data.dresses,
+      ...res.data.accessories,
+    ];
+  } catch (e) {
+    console.error("Failed to load sales", e);
+  }
+},
+
     addToCart(item) {
       this.modalItem = item;
       this.quantity = 1;
@@ -164,37 +132,36 @@ export default {
     decreaseQuantity() {
       if (this.quantity > 1) this.quantity--;
     },
-  confirmAddToCart() {
-  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    confirmAddToCart() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-  const existingIndex = cart.findIndex(
-    (categoryid) =>
-      categoryid.id === this.modalItem.id &&
-      categoryid.selectedSize === this.selectedSize
-  );
+      const existingIndex = cart.findIndex(
+        (categoryid) =>
+          categoryid.id === this.modalItem.id &&
+          categoryid.selectedSize === this.selectedSize
+      );
 
-  if (existingIndex !== -1) {
-    cart[existingIndex].quantity += this.quantity;
-  } else {
-    cart.push({
-      ...this.modalItem,
-      selectedSize: this.selectedSize,
-      quantity: this.quantity,
-    });
-  }
+      if (existingIndex !== -1) {
+        cart[existingIndex].quantity += this.quantity;
+      } else {
+        cart.push({
+          ...this.modalItem,
+          selectedSize: this.selectedSize,
+          quantity: this.quantity,
+        });
+      }
 
-  localStorage.setItem("cart", JSON.stringify(cart));
-
-
-  window.dispatchEvent(new Event("cart-updated"));
-
-  this.showCartModal = false;
-},
-
-
+      localStorage.setItem("cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("cart-updated"));
+      this.showCartModal = false;
+    },
+  },
+  mounted() {
+    this.fetchSale();
   },
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css');

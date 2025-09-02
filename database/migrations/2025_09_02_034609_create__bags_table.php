@@ -11,14 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('Bags', function (Blueprint $table) {
-             $table->id();
-            $table->string('name');
-            $table->string('description')->nullable();
-            $table->decimal('price', 10, 2);
-            $table->string('image')->nullable();
-            $table->timestamps();;
-        });
+      Schema::create('Bags', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');
+    $table->string('description')->nullable();
+    $table->decimal('price', 10, 2);
+    $table->string('image')->nullable();
+    $table->timestamps();
+});
+
     }
 
     /**

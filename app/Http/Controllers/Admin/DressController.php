@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -8,7 +9,6 @@ use Illuminate\Support\Facades\Storage;
 
 class DressController extends Controller
 {
-
     public function index()
     {
         $dresses = Dress::all()->map(function ($dress) {
@@ -19,14 +19,13 @@ class DressController extends Controller
                 'price' => $dress->price,
                 'size' => $dress->size,
                 'color' => $dress->color,
+                'sale' => $dress->sale,
                 'image_url' => $dress->image ? asset('storage/' . $dress->image) : null,
             ];
         });
-
         return response()->json($dresses);
     }
 
-    // Store new dress
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -35,43 +34,26 @@ class DressController extends Controller
             'price' => 'required|numeric',
             'size' => 'required|string',
             'color' => 'required|string',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('dresses', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('dresses', 'public');
         }
 
         $dress = Dress::create($validated);
-
-        return response()->json([
-            'id' => $dress->id,
-            'name' => $dress->name,
-            'description' => $dress->description,
-            'price' => $dress->price,
-            'size' => $dress->size,
-            'color' => $dress->color,
-            'image_url' => $dress->image ? asset('storage/' . $dress->image) : null,
-        ], 201);
+        $dress->image_url = $dress->image ? asset('storage/' . $dress->image) : null;
+        return response()->json($dress, 201);
     }
 
-    // Show single dress
     public function show(Dress $dress)
     {
-        return response()->json([
-            'id' => $dress->id,
-            'name' => $dress->name,
-            'description' => $dress->description,
-            'price' => $dress->price,
-            'size' => $dress->size,
-            'color' => $dress->color,
-            'image_url' => $dress->image ? asset('storage/' . $dress->image) : null,
-        ]);
+        $dress->image_url = $dress->image ? asset('storage/' . $dress->image) : null;
+        return response()->json($dress);
     }
 
-
-    // Update dress
     public function update(Request $request, Dress $dress)
     {
         $validated = $request->validate([
@@ -80,40 +62,31 @@ class DressController extends Controller
             'price' => 'required|numeric',
             'size' => 'required|string',
             'color' => 'required|string',
+            'sale' => 'required|in:0,1',
             'image' => 'nullable|image|mimes:jpg,png,jpeg,gif,svg,webp|max:2048',
         ]);
+        $validated['sale'] = $request->boolean('sale');
 
         if ($request->hasFile('image')) {
-            // Delete old image if exists
             if ($dress->image && Storage::disk('public')->exists($dress->image)) {
                 Storage::disk('public')->delete($dress->image);
             }
-
-            $path = $request->file('image')->store('dresses', 'public');
-            $validated['image'] = $path;
+            $validated['image'] = $request->file('image')->store('dresses', 'public');
         }
 
         $dress->update($validated);
-
-        return response()->json([
-            'id' => $dress->id,
-            'name' => $dress->name,
-            'description' => $dress->description,
-            'price' => $dress->price,
-            'size' => $dress->size,
-            'color' => $dress->color,
-            'image_url' => $dress->image ? asset('storage/' . $dress->image) : null,
-        ]);
+        $dress->image_url = $dress->image ? asset('storage/' . $dress->image) : null;
+        return response()->json($dress);
     }
 
-    // Delete dress
     public function destroy(Dress $dress)
     {
         if ($dress->image && Storage::disk('public')->exists($dress->image)) {
             Storage::disk('public')->delete($dress->image);
         }
-
         $dress->delete();
         return response()->noContent();
     }
+
+  
 }

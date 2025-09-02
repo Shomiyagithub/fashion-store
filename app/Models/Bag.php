@@ -9,5 +9,9 @@ class Bag extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'price', 'image'];
+    protected $fillable = ['name', 'description', 'price', 'sale', 'image'];
+
+    protected $casts = [
+        'sale' => 'boolean', 
+    ];
 }
