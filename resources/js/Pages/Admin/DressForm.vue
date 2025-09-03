@@ -43,7 +43,7 @@
           </div>
         </div>
 
-        <div class="form-group">
+         <div class="form-group">
           <label>Status:</label>
           <label>
             <input type="radio" value="1" v-model="localForm.sale" /> Sale

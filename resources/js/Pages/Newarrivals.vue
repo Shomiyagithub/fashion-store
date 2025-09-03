@@ -4,12 +4,13 @@
   <h2 class="section-title">{{ $t("New Arrivals") }}</h2>
  <div class="Newarrivals-grid">
   <div class="Newarrival-card" v-for="newarrival in paginatedNewarrivals" :key="newarrival.id">
-    <img :src="newarrival.image" :alt="newarrival.name" />
-    <h3>{{ newarrival.name }}</h3>
-    <p class="price">Rs {{ newarrival.price }}</p>
-    <button @click="addToCart(newarrival)">{{ $t("Add to Cart") }}</button>
-  </div>
+  <img v-if="newarrival.image_url" :src="newarrival.image_url" :alt="newarrival.name" class="newarrival-image" />
+  <h3>{{ newarrival.name }}</h3>
+  <p class="price">Rs {{ newarrival.price }}</p>
+  <button @click="addToCart(newarrival)">{{ $t("Add to Cart") }}</button>
 </div>
+</div>
+
 
 
       <div class="d-flex justify-content-center mt-4">
@@ -96,22 +97,7 @@ export default {
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      newarrivals: [
-  { id: 101, name: "Stylish and comfy for any outing", price: 3500.0, image: aImage },
-  { id: 102, name: "Cute and breezy with a checkered", price: 2400.0, image: a4Image },
-  { id: 103, name: "Sleek fit for a bold, elegant look", price: 4200.0, image: s4Image },
-  { id: 104, name: "Simple, classic, and easy to wear", price: 1300.0, image: a3Image },
-  { id: 105, name: "Modern and minimal dress", price: 3100.0, image: a2Image },
-  { id: 106, name: "Cool comfy for any outing", price: 3800.0, image: a3Image },
-  { id: 107, name: "Simple and breezy with a checkered", price: 2900.0, image: p3Image },
-  { id: 108, name: "Best fit for a bold, elegant look", price: 1300.0, image: a3Image },
-  { id: 109, name: "Normal, classic, and easy to wear", price: 4300.0, image: a2Image },
-  { id: 110, name: "Short and minimal dress", price: 3700.0, image: p3Image },
-  { id: 111, name: "Stylish and simple for any outing", price: 2500.0, image: aImage },
-  { id: 112, name: "Cute and freezy with a checkered", price: 2900.0, image: a4Image },
-  { id: 113, name: "Fit for a bold, elegant look", price: 3000.0, image: s4Image },
-  { id: 114, name: "Good fit for a bold, elegant look", price: 1300.0, image: p3Image },
-]
+      newarrivals: [],
 
     };
   },
@@ -130,6 +116,14 @@ export default {
 
   },
   methods: {
+    async fetchNewArrivals() {
+  try {
+    const res = await axios.get("/api/newarrivals");
+    this.newarrivals = res.data;
+  } catch (err) {
+    console.error("Error fetching new arrivals:", err);
+  }
+},
     addToCart(item) {
       this.modalItem = item;
       this.quantity = 1;
@@ -177,6 +171,11 @@ export default {
       console.log(`Toggled wishlist for ${dress.name}: ${dress.wished}`);
     },
   },
+
+     mounted() {
+    this.fetchNewArrivals();
+  },
+
 };
 </script>
 

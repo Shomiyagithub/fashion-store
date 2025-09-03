@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ShoeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\NewArrivalController;
 
 
 // Public routes
@@ -23,6 +24,7 @@ Route::get('/shoes', [ShoeController::class, 'index']);
 
 
 Route::get('/sale', [SaleController::class, 'index']);
+Route::get('/newarrivals', [NewArrivalController::class, 'index']);
 
 
 // Public auth routes

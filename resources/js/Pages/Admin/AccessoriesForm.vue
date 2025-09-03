@@ -38,17 +38,6 @@
         </div>
 
 
-          <div class="form-group">
-          <label>Sale:</label>
-       <div class="radio-group">
-         <label>
-         <input type="radio" value="true" v-model="localForm.sale" /> Sale
-        </label>
-        <label>
-      <input type="radio" value="false" v-model="localForm.sale" /> Not Sale
-       </label>
-     </div>
-        </div>
 
         <div class="modal-actions">
           <button type="submit" class="save-btn">{{ isEdit ? "Update" : "Save" }}</button>
