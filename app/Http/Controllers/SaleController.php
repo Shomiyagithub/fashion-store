@@ -12,6 +12,7 @@ class SaleController extends Controller
 {
     public function index()
     {
+
         $bags = Bag::where('sale', true)->get()->map(fn($item) => [
             'id' => $item->id,
             'name' => $item->name,

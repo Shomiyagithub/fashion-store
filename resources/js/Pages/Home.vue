@@ -236,13 +236,12 @@ export default {
       reviewText: "",
       reviews: [],
 
-      // Modal popup
+
       selectedSize: "",
       quantity: 1,
       showCartModal: false,
       modalItem: null,
 
-      // Newsletter
       subscriberName: "",
       subscriberEmail: "",
       newsletterMessage: "",
@@ -271,7 +270,7 @@ export default {
     addToCart(item) {
   this.modalItem = {
     ...item,
-    price: Number(item.price), 
+    price: Number(item.price),
   };
   this.quantity = 1;
   this.selectedSize = "";

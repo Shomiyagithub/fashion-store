@@ -72,13 +72,6 @@
 <script>
 import { BPagination } from "bootstrap-vue-next";
 
-import asImage from "@/assets/as.png";
-import as1Image from "@/assets/as1.png";
-import bracImage from "@/assets/brac.png";
-import as3Image from "@/assets/as3.png";
-import as5Image from "@/assets/as5.png";
-import brac1Image from "@/assets/brac1.png";
-import as6Image from "@/assets/as6.png";
 
 export default {
   name: "AccessoriesPage",
@@ -114,7 +107,7 @@ export default {
   methods: {
      async fetchAccessories() {
     try {
-      const res = await axios.get("/api/accessories"); 
+      const res = await axios.get("/api/accessories");
       this.accessories = res.data;
     } catch (err) {
       console.error("Failed to fetch accessories", err);

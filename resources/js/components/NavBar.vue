@@ -301,6 +301,10 @@ body {
   position: relative;
 }
 
+.nav-center li a.router-link-exact-active::after {
+  width: 100%;
+}
+
 .nav-center li a::after {
   content: "";
   position: absolute;

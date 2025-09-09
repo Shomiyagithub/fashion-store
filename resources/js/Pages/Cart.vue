@@ -8,7 +8,7 @@
 
     <div v-else class="cart-list">
       <div v-for="(item, index) in cartItems" :key="index" class="cart-item">
-        <img :src="item.image" :alt="item.name" class="item-image" />
+        <img :src="item.image_url" :alt="item.name" class="item-image" />
 
         <div class="item-details">
           <h3>{{ item.name }}</h3>

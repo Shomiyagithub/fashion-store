@@ -213,11 +213,10 @@ export default {
 
 .Newarrival-card img {
   width: 100%;
-  height: 380px;
+  height: 250px;
   object-fit: cover;
   border-radius: 6px;
-  max-width: 100%;
-  height: auto;
+
 }
 
 .Newarrival-card h3 {

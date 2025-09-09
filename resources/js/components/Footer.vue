@@ -12,6 +12,7 @@
     <li><router-link to="/shoes">{{ $t('Shoes') }}</router-link></li>
     <li><router-link to="/bags">{{ $t('Bags') }}</router-link></li>
     <li><router-link to="/sale">{{ $t('Sale') }}</router-link></li>
+    <li><router-link to="/review">{{ $t('Review') }}</router-link></li>
   </ul>
 </div>
 

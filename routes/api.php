@@ -69,8 +69,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('bags/{bag}', [BagController::class, 'update']);
         Route::delete('bags/{bag}', [BagController::class, 'destroy']);
 
-
-
         // Admin Shoes
         Route::get('shoes', [ShoeController::class, 'index']);
         Route::post('shoes', [ShoeController::class, 'store']);
@@ -88,6 +86,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('permissions', PermissionController::class);
 
     });
+
+     // Roles
+        Route::apiResource('roles', RoleController::class);
+
+     // Permissions
+        Route::apiResource('permissions', PermissionController::class);
 
 });
 

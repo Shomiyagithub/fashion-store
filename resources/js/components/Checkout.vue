@@ -18,7 +18,7 @@
       <h3>Order Summary</h3>
       <div v-if="cartItems.length">
         <div v-for="item in cartItems" :key="item.id" class="cart-item">
-          <img :src="item.image" alt="Item Image" />
+          <img :src="item.image_url" alt="Item Image" />
           <div class="details">
             <p>
               <strong>{{ item.name }}</strong>
