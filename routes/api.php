@@ -13,13 +13,16 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\NewArrivalController;
-
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Admin\AdminReviewController;
 
 // Public routes
 Route::get('/dresses', [DressController::class, 'index']);
 Route::get('/accessories', [AccessoryController::class, 'index']);
 Route::get('/bags', [BagController::class, 'index']);
 Route::get('/shoes', [ShoeController::class, 'index']);
+Route::get('/reviews/{type}/{id}', [ReviewController::class, 'index']);
+Route::post('/reviews/{type}/{id}', [ReviewController::class, 'store']);
 
 
 
@@ -85,12 +88,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('permissions', PermissionController::class);
 
-    });
-
-     // Roles
+         // Reviews
+        Route::get('/reviews', [AdminReviewController::class, 'index']);
+        Route::put('/reviews/{id}/approve', [AdminReviewController::class, 'approve']);
+        Route::put('/reviews/{id}/reject', [AdminReviewController::class, 'reject']);
+        Route::delete('/reviews/{id}', [AdminReviewController::class, 'destroy']);
+});
+        // Roles
         Route::apiResource('roles', RoleController::class);
 
-     // Permissions
+        // Permissions
         Route::apiResource('permissions', PermissionController::class);
 
 });

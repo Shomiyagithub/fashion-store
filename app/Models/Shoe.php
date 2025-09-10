@@ -14,4 +14,8 @@ class Shoe extends Model
      protected $casts = [
         'sale' => 'boolean',
     ];
+
+    public function reviews()  {
+        return $this->morphMany(Review::class, 'reviewable');
+    }
 }

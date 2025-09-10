@@ -13,11 +13,12 @@
           <h3>{{ shoe.name }}</h3>
           <p class="price">Rs {{ shoe.price }}</p>
 
-          <button @click="addToCart(shoe)">{{ $t("Add to Cart") }}</button>
-          <button @click="openReviewModal(shoe)">View Reviews</button>
+          <div class="button-group">
+            <button @click="addToCart(shoe)">{{ $t("Add to Cart") }}</button>
+            <button @click="openReviewModal(shoe)">Reviews</button>
+          </div>
         </div>
       </div>
-
 
       <div class="d-flex justify-content-center mt-4">
         <b-pagination
@@ -33,13 +34,11 @@
       </div>
     </section>
 
-
     <div class="popup-overlay" v-if="showCartModal" @click.self="closeCartModal">
       <div class="popup-card">
         <img :src="modalItem.image_url" :alt="modalItem.name" class="item-image" />
         <h2 class="item-name">{{ modalItem.name }}</h2>
         <p class="item-price">Rs {{ modalItem.price.toFixed(2) }}</p>
-
 
         <div class="form-group">
           <label>Select Size</label>
@@ -51,7 +50,6 @@
             <option>XL</option>
           </select>
         </div>
-
 
         <div class="form-group">
           <label>Quantity:</label>
@@ -69,43 +67,51 @@
       </div>
     </div>
 
+<div class="popup-overlay" v-if="showReviewModal" @click.self="closeReviewModal">
+  <div class="popup-card review-card">
+    <h2>Reviews for {{ reviewShoe.name }}</h2>
 
-    <div class="popup-overlay" v-if="showReviewModal" @click.self="closeReviewModal">
-      <div class="popup-card review-card">
-        <h2>Reviews for {{ reviewShoe.name }}</h2>
-
-        <p v-if="reviews.length > 0">
-          ⭐ Average Rating: {{ avgRating.toFixed(1) }}/5
-        </p>
-        <p v-else>No reviews yet.</p>
-
-
-        <div v-for="(rev, index) in reviews" :key="index" class="review-item">
-          <strong>{{ rev.user }}</strong> - ⭐ {{ rev.rating }}/5
-          <p>{{ rev.comment }}</p>
+    <div v-if="reviews.length" class="reviews-list">
+      <div class="review-item" v-for="review in reviews" :key="review.id">
+        <strong>{{ review.user_name }}</strong>
+        <div class="stars">
+          <i v-for="n in 5" :key="n" class="bi" :class="n <= review.rating ? 'bi-star-fill' : 'bi-star'"></i>
         </div>
-
-
-
-        <div class="submit-review">
-          <h3>Write a Review</h3>
-          <label>Rating:</label>
-          <select v-model="newReview.rating">
-            <option disabled value="">Select</option>
-            <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
-          </select>
-
-          <textarea v-model="newReview.comment" placeholder="Write your review"></textarea>
-
-          <button
-            class="confirm-btn"
-            @click="submitReview"
-            :disabled="!newReview.rating || !newReview.comment">Submit</button>
-        </div>
-
-        <button class="cancel-btn" @click="closeReviewModal">Close</button>
+        <p>{{ review.comment }}</p>
+        <small>{{ new Date(review.created_at).toLocaleDateString() }}</small>
       </div>
     </div>
+    <div v-else>
+      <p>No reviews yet.</p>
+    </div>
+
+    <div class="submit-review">
+      <label for="rating">Rating:</label>
+      <select id="rating" v-model.number="newReview.rating">
+        <option disabled value="">Select rating</option>
+        <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
+      </select>
+
+      <label for="comment">Comment:</label>
+      <textarea
+        id="comment"
+        v-model.trim="newReview.comment"
+        placeholder="Write your review"
+      ></textarea>
+
+      <button
+        class="confirm-btn"
+        @click="submitReview"
+        :disabled="!canSubmitReview"
+      >
+        Submit
+      </button>
+    </div>
+
+    <button class="cancel-btn" @click="closeReviewModal">Close</button>
+  </div>
+</div>
+
   </div>
 </template>
 
@@ -126,11 +132,10 @@ export default {
       showCartModal: false,
       modalItem: null,
 
-
       showReviewModal: false,
       reviewShoe: null,
       reviews: [],
-      newReview: { rating: "", comment: "" },
+      newReview: { rating: null, comment: "" },
     };
   },
   computed: {
@@ -141,9 +146,8 @@ export default {
       const start = (this.currentPage - 1) * this.perPage;
       return this.filteredShoes.slice(start, start + this.perPage);
     },
-    avgRating() {
-      if (this.reviews.length === 0) return 0;
-      return this.reviews.reduce((a, r) => a + r.rating, 0) / this.reviews.length;
+    canSubmitReview() {
+      return this.newReview.rating && this.newReview.comment.trim().length > 0;
     },
   },
   methods: {
@@ -152,10 +156,9 @@ export default {
         const res = await axios.get("/api/shoes");
         this.shoes = res.data;
       } catch (err) {
-        console.error("Failed to fetch shoes", err);
+        console.error("Failed to fetch shoes:", err);
       }
     },
-
 
     addToCart(item) {
       this.modalItem = { ...item, price: Number(item.price) };
@@ -174,13 +177,9 @@ export default {
     },
     confirmAddToCart() {
       let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
       const existingIndex = cart.findIndex(
-        (cartItem) =>
-          cartItem.id === this.modalItem.id &&
-          cartItem.selectedSize === this.selectedSize
+        (c) => c.id === this.modalItem.id && c.selectedSize === this.selectedSize
       );
-
       if (existingIndex !== -1) {
         cart[existingIndex].quantity += this.quantity;
       } else {
@@ -190,41 +189,63 @@ export default {
           quantity: this.quantity,
         });
       }
-
       localStorage.setItem("cart", JSON.stringify(cart));
       window.dispatchEvent(new Event("cart-updated"));
       this.showCartModal = false;
     },
 
+   async openReviewModal(shoe) {
+  this.reviewShoe = { ...shoe, type: 'shoe' };
+  this.showReviewModal = true;
+  this.newReview = { rating: null, comment: "" };
 
-    async openReviewModal(shoe) {
-      this.reviewShoe = shoe;
-      this.showReviewModal = true;
+  try {
+    const res = await axios.get(`/api/reviews/shoe/${shoe.id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("auth_token")}` },
+    });
 
-      try {
-        const res = await axios.get(`/api/shoes/${shoe.id}/reviews`);
-        this.reviews = res.data;
-      } catch (err) {
-        console.error("Failed to fetch reviews", err);
-        this.reviews = [];
-      }
-    },
+    this.reviews = res.data;
+
+  } catch (err) {
+    console.error("Failed to fetch reviews:", err);
+    this.reviews = [];
+  }
+},
+
+
     closeReviewModal() {
       this.showReviewModal = false;
-      this.reviews = [];
-      this.newReview = { rating: "", comment: "" };
+      this.newReview = { rating: null, comment: "" };
     },
+
     async submitReview() {
+      if (!this.canSubmitReview) return;
+
       try {
-        const res = await axios.post(`/api/shoes/${this.reviewShoe.id}/reviews`, this.newReview);
-        this.reviews.push({
-          user: res.data.user || "You",
-          rating: this.newReview.rating,
-          comment: this.newReview.comment,
-        });
-        this.newReview = { rating: "", comment: "" };
+        const res = await axios.post(
+          `/api/reviews/${this.reviewShoe.type}/${this.reviewShoe.id}`,
+          {
+            rating: this.newReview.rating,
+            comment: this.newReview.comment,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+            },
+          }
+        );
+
+        alert("Review submitted successfully!");
+        this.newReview = { rating: null, comment: "" };
+        this.closeReviewModal();
+
+        window.dispatchEvent(new CustomEvent("review-submitted", {
+          detail: res.data
+        }));
+
       } catch (err) {
-        console.error("Failed to submit review", err);
+        console.error("Submit review failed:", err);
+        alert("Failed to submit review. Please try again.");
       }
     },
   },
@@ -242,59 +263,51 @@ export default {
   margin: 0 auto;
   text-align: center;
 }
-.section-title {
-  font-size: 1.7rem;
-  font-weight: 600;
-  color: black;
-  font-family: 'Poppins', sans-serif;
-  margin: 50px 0 10px;
-  text-align: left;
-}
-
-
 .Shoes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
 }
 .Shoe-card {
   text-align: center;
-  background: #fff;
-  padding: 12px;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  margin-top: 40px;
 }
 .Shoe-card img {
   width: 100%;
-  height: 220px;
+  height: 380px;
   object-fit: cover;
   border-radius: 6px;
 }
 .Shoe-card h3 {
-  font-size: 1rem;
+  font-size: 0.9rem;
+  font-weight: 400;
   margin: 10px 0 5px;
-  font-weight: 500;
+  color: black;
 }
 .Shoe-card .price {
   font-size: 1rem;
-  font-weight: 600;
-  color: #444;
-  margin: 5px 0 10px;
+  color: black;
+  margin-top: -18px;
 }
-.Shoe-card button {
-  display: block;
-  margin: 6px auto;
-  padding: 6px 12px;
+.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.button-group button {
+  background: none;
   border: none;
-  border-radius: 6px;
-  background: #000;
-  color: #fff;
+  color: #100f0f;
+  font-size: 0.95rem;
   cursor: pointer;
-  font-size: 0.9rem;
+  text-decoration: underline;
 }
-.Shoe-card button:hover {
-  background: #444;
+.button-group button:hover {
+  color: #7e7b7b;
+  text-decoration: none;
 }
+
 
 .popup-overlay {
   position: fixed;
@@ -308,94 +321,142 @@ export default {
 }
 .popup-card {
   border-radius: 10px;
-  background-color: #fff;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  background: #fff;
   padding: 20px;
-  width: 350px;
-  max-height: 80vh;
-  overflow-y: auto;
+  max-width: 320px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .item-image {
-  width: 150px;
-  height: 150px;
+  width: 80%;
+  height: 170px;
   object-fit: contain;
   margin: 0 auto;
 }
-.item-name {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin: 10px 0;
-}
-.item-price {
-  font-weight: 500;
-  color: #333;
-}
-
-
-.form-group label {
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-bottom: 6px;
-  display: block;
-  text-align: left;
-}
-select, textarea {
+.confirm-btn, .cancel-btn {
+  padding: 8px 14px;
+  border-radius: 22px;
   width: 100%;
-  padding: 6px 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  margin-bottom: 12px;
-  font-size: 0.9rem;
-}
-.quantity-control {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-}
-.quantity-control button {
-  width: 28px;
-  height: 28px;
-  font-size: 1.2rem;
-  border: none;
-  background: #eee;
-  border-radius: 6px;
+  font-weight: 500;
   cursor: pointer;
 }
-.confirm-btn, .cancel-btn {
-  width: 100%;
-  padding: 10px;
-  border-radius: 6px;
-  margin-top: 8px;
-}
 .confirm-btn {
-  background: #000;
-  color: #fff;
+   background: #000;
+   color: #fff;
 }
+
+
 .confirm-btn:disabled {
-  background: #888;
-  cursor: not-allowed;
+   background: #888;
+   cursor: not-allowed;
 }
 .cancel-btn {
   background: #eee;
-  color: #333;
-}
-.cancel-btn:hover {
-  background: #ddd;
+  color: #444;
+ }
+
+.review-card {
+  text-align: left;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: -70px;
 }
 
+.review-card::-webkit-scrollbar {
+  width: 6px;
+}
+.review-card::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 6px;
+}
 
 .review-card h2 {
-  margin-bottom: 12px;
+  color: #1a1f71;
+  margin-bottom: 15px;
 }
+
+.reviews-list {
+  margin-bottom: 20px;
+}
+
 .review-item {
-  text-align: left;
-  border-bottom: 1px solid #ddd;
-  margin: 8px 0;
-  padding-bottom: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
 }
+
+.review-item strong {
+  color: #1a1f71;
+  font-weight: 600;
+}
+
+.review-item .stars {
+  color: #f39c12;
+  margin: 5px 0;
+}
+
+.review-item p {
+  margin: 5px 0;
+  color: #444;
+}
+
+.review-item small {
+  color: #888;
+}
+
+.submit-review label {
+  font-weight: 500;
+  margin-top: 10px;
+  display: block;
+}
+
+.submit-review select,
+.submit-review textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-top: 5px;
+}
+
 .submit-review textarea {
   min-height: 70px;
-  resize: none;
 }
+
+.submit-review .confirm-btn {
+  width: 100%;
+  background-color: #1a1f71;
+  color: #fff;
+  margin-top: 15px;
+}
+
+.submit-review .confirm-btn:hover {
+  background-color: #162063;
+}
+@media (max-width: 768px) {
+  .Shoe-card {
+    padding: 12px;
+  }
+
+  .shoe-image {
+    height: 150px;
+  }
+
+  .popup-card {
+    padding: 15px;
+  }
+
+  .button-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
 </style>
