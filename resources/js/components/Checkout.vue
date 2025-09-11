@@ -20,16 +20,14 @@
         <div v-for="item in cartItems" :key="item.id" class="cart-item">
           <img :src="item.image_url" alt="Item Image" />
           <div class="details">
-            <p>
-              <strong>{{ item.name }}</strong>
-            </p>
+            <p><strong>{{ item.name }}</strong></p>
             <p>Size: {{ item.size }} | Qty: {{ item.quantity }}</p>
             <p>Price: Rs {{ item.price * item.quantity }}</p>
           </div>
         </div>
         <p class="total">Total: Rs {{ totalPrice }}</p>
         <div class="button-group">
-          <button @click="step++">Next</button>
+          <button @click="step++" :disabled="!cartItems.length">Next</button>
         </div>
       </div>
       <div v-else>
@@ -40,7 +38,6 @@
     <!-- Shipping -->
     <section v-if="step === 2 && !orderPlaced" class="step-section">
       <h3>Shipping</h3>
-
       <div class="form-group">
         <label>Shipping Method</label>
         <div class="shipping-method-group">
@@ -61,15 +58,7 @@
       <div class="form-group">
         <label>Name</label>
         <input v-model="shipping.name" type="text" />
-
-        <div
-          v-if="
-            (shipping.method === 'takeaway' ||
-              shipping.method === 'delivery') &&
-            v$.shipping.name.$error
-          "
-          class="error-msg"
-        >
+        <div v-if="v$.shipping.name.$error" class="error-msg">
           Name is required
         </div>
       </div>
@@ -86,21 +75,14 @@
         <label>Address</label>
         <input v-model="shipping.address" type="text" />
         <div v-if="v$.shipping.address.$error" class="error-msg">
-          address is required for delivery
+          Address is required for delivery
         </div>
       </div>
 
       <div class="form-group">
         <label>Phone</label>
         <input v-model="shipping.phone" type="text" />
-        <div
-          v-if="
-            (shipping.method === 'takeaway' ||
-              shipping.method === 'delivery') &&
-            v$.shipping.phone.$error
-          "
-          class="error-msg"
-        >
+        <div v-if="v$.shipping.phone.$error" class="error-msg">
           Phone is required and must be numeric
         </div>
       </div>
@@ -114,7 +96,6 @@
     <!-- Payment -->
     <section v-if="step === 3 && !orderPlaced" class="step-section">
       <h3>Payment</h3>
-
       <div class="form-group">
         <label>Payment Method</label>
         <select v-model="paymentMethod" @change="paymentTouched = false">
@@ -122,7 +103,7 @@
           <option value="Card">Card</option>
           <option value="Cash on Delivery">Cash on Delivery</option>
         </select>
-        <div v-if="payment && !paymentMethod" class="error-msg">
+        <div v-if="paymentTouched && !paymentMethod" class="error-msg">
           Payment method is required
         </div>
       </div>
@@ -140,7 +121,7 @@
           <label>Card Number</label>
           <input v-model="card.number" type="text" maxlength="16" />
           <div v-if="v$.card.number.$error" class="error-msg">
-            Card number is required, numeric and 16 digits
+            Card number is required, numeric, and 16 digits
           </div>
         </div>
 
@@ -170,11 +151,14 @@
     <!-- Confirm -->
     <section v-if="step === 4 && !orderPlaced" class="step-section">
       <h3>Confirm Your Order</h3>
-
       <p><strong>Name:</strong> {{ shipping.name }}</p>
       <p><strong>Method:</strong> {{ shipping.method }}</p>
-      <p><strong>Address:</strong> {{ shipping.method }}</p>
+      <p>
+        <strong>Address:</strong>
+        {{ shipping.method === 'delivery' ? shipping.address : 'N/A' }}
+      </p>
       <p><strong>Phone:</strong> {{ shipping.phone }}</p>
+      <p><strong>Email:</strong> {{ shipping.method === 'takeaway' ? shipping.email : 'N/A' }}</p>
       <p><strong>Payment:</strong> {{ paymentMethod }}</p>
       <p class="total">Total: Rs {{ totalPrice }}</p>
 
@@ -190,20 +174,18 @@
 import { ref, reactive, computed, onMounted } from "vue";
 import useVuelidate from "@vuelidate/core";
 import { required, numeric, helpers, minLength } from "@vuelidate/validators";
+import axios from "axios";
 
 export default {
   setup() {
     const step = ref(1);
     const orderPlaced = ref(false);
-    const payment = ref(false);
+    const paymentTouched = ref(false);
 
     const cartItems = ref([]);
-
     onMounted(() => {
       const stored = localStorage.getItem("cart");
-      if (stored) {
-        cartItems.value = JSON.parse(stored);
-      }
+      if (stored) cartItems.value = JSON.parse(stored);
     });
 
     const shipping = reactive({
@@ -215,37 +197,21 @@ export default {
     });
 
     const paymentMethod = ref("");
-    const card = reactive({
-      name: "",
-      number: "",
-      expiry: "",
-      cvv: "",
-    });
+    const card = reactive({ name: "", number: "", expiry: "", cvv: "" });
 
     const addressRequiredIfDelivery = helpers.withMessage(
       "Address is required for delivery",
-      (value) => {
-        if (shipping.method === "delivery") {
-          return !!value && value.trim().length > 0;
-        }
-        return true;
-      }
+      (value) => (shipping.method === "delivery" ? !!value.trim() : true)
     );
 
     const emailRequiredIfTakeaway = helpers.withMessage(
       "Email is required for takeaway",
-      (value) => {
-        if (shipping.method === "takeaway") {
-          return !!value && value.trim().length > 0;
-        }
-        return true;
-      }
+      (value) => (shipping.method === "takeaway" ? !!value.trim() : true)
     );
 
     const numericLength = (length) =>
-      helpers.withMessage(
-        `Must be numeric and exactly ${length} digits`,
-        (value) => /^\d+$/.test(value) && value.length === length
+      helpers.withMessage(`Must be numeric and exactly ${length} digits`, (value) =>
+        /^\d+$/.test(value) && value.length === length
       );
 
     const expiryFormat = helpers.withMessage(
@@ -256,12 +222,11 @@ export default {
     const rules = {
       shipping: {
         method: { required },
+        name: { required },
         email: { required: emailRequiredIfTakeaway },
-        name:  { required },
         address: { required: addressRequiredIfDelivery },
-        phone: { required },
+        phone: { required, numeric },
       },
-
       card: {
         name: { required },
         number: { required, numeric, minLength: minLength(16) },
@@ -270,11 +235,7 @@ export default {
       },
     };
 
-    const state = reactive({
-      shipping,
-      card,
-    });
-
+    const state = reactive({ shipping, card });
     const v$ = useVuelidate(rules, state);
 
     const totalPrice = computed(() =>
@@ -283,27 +244,49 @@ export default {
 
     const goToPayment = async () => {
       await v$.value.shipping.$touch();
-      const valid = await v$.value.shipping.$validate();
-      if (valid) {
-        step.value++;
-      }
+      if (await v$.value.shipping.$validate()) step.value++;
     };
 
     const confirmPayment = async () => {
-      payment.value = true;
+      paymentTouched.value = true;
       if (!paymentMethod.value) return;
 
       if (paymentMethod.value === "Card") {
         v$.value.card.$touch();
-        await v$.value.card.$validate();
-        if (v$.value.card.$invalid) return;
-      }
-
-      step.value++;
+        if (await v$.value.card.$validate()) step.value++;
+      } else step.value++;
     };
 
-    const placeOrder = () => {
-      orderPlaced.value = true;
+    const placeOrder = async () => {
+      const orderData = {
+        items: cartItems.value.map((item) => ({
+          id: item.id,
+          name: item.name,
+          quantity: item.quantity,
+          size: item.size,
+          price: item.price,
+        })),
+        name: shipping.name,
+        email: shipping.method === "takeaway" ? shipping.email : "",
+        address: shipping.method === "delivery" ? shipping.address : "",
+        phone: shipping.phone,
+        method: shipping.method,
+        payment_method: paymentMethod.value,
+        total: totalPrice.value,
+      };
+
+      try {
+        const token = localStorage.getItem("auth_token");
+        await axios.post("/api/checkout", orderData, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        orderPlaced.value = true;
+        cartItems.value = [];
+        localStorage.removeItem("cart");
+      } catch (err) {
+        console.error(err);
+        alert("Failed to place order.");
+      }
     };
 
     return {
@@ -315,7 +298,7 @@ export default {
       card,
       v$,
       totalPrice,
-      payment,
+      paymentTouched,
       goToPayment,
       confirmPayment,
       placeOrder,
@@ -323,6 +306,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .checkout-container {

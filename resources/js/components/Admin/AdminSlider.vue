@@ -49,6 +49,14 @@
         </router-link>
       </li>
 
+       <li>
+        <router-link to="/admin/users">
+          <i class="bi bi-people icon"></i>
+          <span class="text">Users</span>
+        </router-link>
+      </li>
+
+
       <li>
         <router-link to="/admin/review">
           <i class="bi bi-chat-left-text icon"></i>

@@ -45,6 +45,13 @@
         </li>
 
         <li>
+          <router-link to="/admin/users">
+            <i class="bi bi-people-fill"></i>
+            <span class="text">Users</span>
+          </router-link>
+        </li>
+
+        <li>
           <router-link to="/admin/review">
             <i class="bi bi-file-text"></i>
             <span class="text">Review</span>

@@ -31,6 +31,7 @@ const routes = [
       { path: "orders", name: "Orders", component: () => import("../Pages/Admin/Orders.vue") },
       { path: "userprofile", name: "Userprofile", component: () => import("../Pages/Admin/Userprofile.vue") },
       { path: "customers", name: "Customers", component: () => import("../Pages/Admin/Customers.vue") },
+      { path: "users", name: "Users", component: () => import("../Pages/Admin/Users.vue") },
       { path: "review", name: "Review", component: () => import("../Pages/Admin/Review.vue") },
       { path: "roles", name: "Roles", component: () => import("../Pages/Admin/Roles.vue") },
       { path: "permissions", name: "Permissions", component: () => import("../Pages/Admin/Permissions.vue") },

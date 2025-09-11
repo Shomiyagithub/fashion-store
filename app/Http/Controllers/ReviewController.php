@@ -38,7 +38,7 @@ class ReviewController extends Controller
                 'rating' => $r->rating,
                 'comment' => $r->comment,
                 'status' => $r->status,
-                'created_at' => $r->created_at->format('d M Y'),
+                'created_at' => $r->created_at,
             ]);
 
         return response()->json($reviews);
@@ -68,7 +68,7 @@ class ReviewController extends Controller
             'rating' => $review->rating,
             'comment' => $review->comment,
             'status' => $review->status,
-            'created_at' => $review->created_at->format('d M Y'),
+            'created_at' => $review->created_at,
             'reviewable_type' => $type,
             'reviewable_id' => $id
         ], 201);
