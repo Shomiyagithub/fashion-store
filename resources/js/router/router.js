@@ -44,29 +44,6 @@ const router = createRouter({
   routes,
 });
 
-// Navigation Guard
-router.beforeEach((to, from, next) => {
-  const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
-  const requiredRoles = to.meta.requiredRoles;
-  const userRoles = JSON.parse(localStorage.getItem('roles')) || [];
-  const token = localStorage.getItem('auth_token');
 
-
-  if (requiresAuth && !token) {
-    return next({ name: 'Login' });
-  }
-
-
-  if (requiredRoles) {
-    const lowerCaseUserRoles = userRoles.map(role => role.toLowerCase());
-    const lowerCaseRequiredRoles = requiredRoles.map(role => role.toLowerCase());
-
-    if (!lowerCaseUserRoles.some(role => lowerCaseRequiredRoles.includes(role))) {
-      return next({ path: '/', query: { message: 'denied' } });
-    }
-  }
-
-  next();
-});
 
 export default router;

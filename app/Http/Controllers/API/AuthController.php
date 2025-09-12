@@ -6,14 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    /**
-     * Register a new user
-     */
+
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -42,15 +38,14 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => $user->load('customer'),
+            'roles' => $user->getRoleNames(),
             'token' => $token,
-            'redirect' => '/home',
+            'redirect' => '/',
         ]);
     }
 
-    /**
-     * Login user and create token
-     */
-public function login(Request $request)
+
+    public function login(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
@@ -67,26 +62,22 @@ public function login(Request $request)
 
         $roles = $user->getRoleNames()->toArray();
 
-        $redirect = in_array(strtolower('Admin'), array_map('strtolower', $roles)) ? '/admin' : '/';
+        $isAdmin = collect($roles)->contains(fn($role) => str_contains(strtolower($role), 'admin'));
+
+        $redirect = $isAdmin ? '/admin' : '/';
 
         return response()->json([
-            'user' => $user,
-            'roles' => $roles,
-            'token' => $token,
-            'redirect' => $redirect,
-        ]);
+          'user' => $user,
+          'roles' => $roles,
+          'token' => $token,
+          'redirect' => $redirect,
+]);
+
     }
 
-
-    /**
-     * Logout user (revoke current token)
-     */
     public function logout(Request $request)
     {
-        $user = $request->user();
-
-        // Revoke current token
-        $user->currentAccessToken()->delete();
+        $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Logged out successfully']);
     }

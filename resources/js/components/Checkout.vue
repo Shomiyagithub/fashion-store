@@ -307,7 +307,6 @@ export default {
 };
 </script>
 
-
 <style scoped>
 .checkout-container {
   max-width: 600px;

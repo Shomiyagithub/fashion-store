@@ -31,5 +31,9 @@ class PermissionSeeder extends Seeder
 
         $customer = Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'sanctum']);
         $customer->givePermissionTo(['view products','view orders']);
+
+        $superAdmin = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'sanctum']);
+        $superAdmin->syncPermissions(Permission::all());
+
     }
 }

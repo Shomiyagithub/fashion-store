@@ -4,7 +4,7 @@
       <div class="sidebar-header">
         <h2 class="logo">Fashion</h2>
         <button class="close-btn" @click="sidebarOpen = false">
-         <i class="bi bi-x"></i>
+          <i class="bi bi-x"></i>
         </button>
       </div>
 
@@ -52,7 +52,7 @@
         </li>
 
         <li>
-          <router-link to="/admin/review">
+          <router-link to="/admin/reviews">
             <i class="bi bi-file-text"></i>
             <span class="text">Review</span>
           </router-link>
@@ -100,6 +100,22 @@
               <button @click="logout">Logout</button>
             </div>
           </div>
+
+          <div class="notification-dropdown" ref="notifRef">
+            <div class="bell" @click="toggleNotifications">
+              <i class="bi bi-bell"></i>
+              <span v-if="unreadCount > 0" class="badge">{{ unreadCount }}</span>
+            </div>
+            <div v-if="showNotifications" class="notif-menu">
+              <p v-if="notifications.length === 0">No notifications</p>
+              <ul v-else>
+                <li v-for="notif in notifications" :key="notif.id" @click="markAsRead(notif.id)">
+                  <span>{{ notif.data.message }}</span>
+                  <small>Order #{{ notif.data.order_id }}</small>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -142,7 +158,6 @@
   </div>
 </template>
 
-
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import axios from 'axios'
@@ -155,10 +170,14 @@ const totalShoes = ref(0)
 const totalBags = ref(0)
 const totalOrders = ref(0)
 const totalCustomers = ref(0)
+const notifications = ref([])
+const unreadCount = ref(0)
+const showNotifications = ref(false)
 
 const admin = ref({ name: '', avatar: '' })
 const showProfileMenu = ref(false)
 const profileRef = ref(null)
+const notifRef = ref(null)
 const sidebarOpen = ref(false)
 const rolesMenuOpen = ref(false)
 const productsMenuOpen = ref(false)
@@ -167,30 +186,64 @@ const toggleProductsMenu = () => productsMenuOpen.value = !productsMenuOpen.valu
 const toggleRolesMenu = () => rolesMenuOpen.value = !rolesMenuOpen.value
 const toggleProfileMenu = () => showProfileMenu.value = !showProfileMenu.value
 const closeProfileMenu = () => showProfileMenu.value = false
+const toggleNotifications = () => showNotifications.value = !showNotifications.value
 
 const handleClickOutside = (event) => {
   if (profileRef.value && !profileRef.value.contains(event.target)) closeProfileMenu()
+  if (notifRef.value && !notifRef.value.contains(event.target)) showNotifications.value = false
 }
 
 const token = localStorage.getItem('auth_token')
 
+const fetchNotifications = async () => {
+  try {
+    const res = await axios.get('/api/admin/notifications', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    notifications.value = res.data;
+    unreadCount.value = res.data.filter(n => !n.read_at).length;
+  } catch (err) {
+    console.error('Error fetching notifications:', err);
+  }
+}
+
+// Polling every 10 seconds
+let notificationInterval = null;
+onMounted(() => {
+  fetchNotifications();
+  notificationInterval = setInterval(fetchNotifications, 10000); // 10 sec
+});
+
+onBeforeUnmount(() => {
+  clearInterval(notificationInterval);
+});
+
+
+const markAsRead = async (id) => {
+  try {
+    await axios.put(`/api/admin/notifications/${id}/read`, {}, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    fetchNotifications();
+  } catch (err) {
+    console.error('Error marking as read:', err);
+  }
+}
 
 const fetchTotals = async () => {
   try {
-    const dressesRes = await axios.get('/api/dresses', { headers: { Authorization: `Bearer ${token}` } })
+    const dressesRes = await axios.get('/api/admin/dresses', { headers: { Authorization: `Bearer ${token}` } })
     totalDresses.value = dressesRes.data.length
-
-    const accessoriesRes = await axios.get('/api/accessories', { headers: { Authorization: `Bearer ${token}` } })
+    const accessoriesRes = await axios.get('/api/admin/accessories', { headers: { Authorization: `Bearer ${token}` } })
     totalAccessories.value = accessoriesRes.data.length
-
-    const bagsRes = await axios.get('/api/bags', { headers: { Authorization: `Bearer ${token}` } })
+    const bagsRes = await axios.get('/api/admin/bags', { headers: { Authorization: `Bearer ${token}` } })
     totalBags.value = bagsRes.data.length
-
-    const shoesRes = await axios.get('/api/shoes', { headers: { Authorization: `Bearer ${token}` } })
+    const shoesRes = await axios.get('/api/admin/shoes', { headers: { Authorization: `Bearer ${token}` } })
     totalShoes.value = shoesRes.data.length
-
     const customersRes = await axios.get('/api/admin/customers', { headers: { Authorization: `Bearer ${token}` } })
     totalCustomers.value = customersRes.data.length
+    const ordersRes = await axios.get('/api/admin/orders', { headers: { Authorization: `Bearer ${token}` } })
+    totalOrders.value = ordersRes.data.length
   } catch (err) { console.error(err) }
 }
 
@@ -215,11 +268,11 @@ const logout = () => {
 onMounted(() => {
   fetchTotals()
   fetchAdminProfile()
+  fetchNotifications()
   document.addEventListener('click', handleClickOutside)
 })
 
 onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
-
 </script>
 
 <style scoped>
@@ -492,6 +545,66 @@ background: #dc2626;
 .submenu a .arrow.rotate {
   transform: rotate(90deg);
 }
+
+.notification-dropdown {
+  position: relative;
+}
+
+.bell {
+  position: relative;
+  cursor: pointer;
+  font-size: 20px;
+  color: #1f2937;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: red;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 50%;
+  padding: 2px 6px;
+}
+
+.notif-menu {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  min-width: 240px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 2000;
+}
+
+.notif-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notif-menu li {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.notif-menu li:hover {
+  background: #f9f9f9;
+}
+
+.notif-menu small {
+  display: block;
+  color: #666;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
 
 @media (max-width: 1024px) {
   .sidebar {

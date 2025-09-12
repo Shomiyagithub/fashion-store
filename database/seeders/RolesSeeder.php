@@ -13,12 +13,13 @@ class RolesSeeder extends Seeder
         // Create roles if they don't exist
         Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'sanctum']);
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'sanctum']);
+        Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'sanctum']);
 
         // Find admin user
         $user = User::where('email', 'admin@gmail.com')->first();
 
         if ($user) {
-            $user->assignRole('admin'); 
+            $user->assignRole('admin');
         }
     }
 }
