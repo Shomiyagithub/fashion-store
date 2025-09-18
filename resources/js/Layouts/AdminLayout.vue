@@ -9,74 +9,100 @@
       </div>
 
       <ul class="menu">
-        <li>
-          <router-link to="/admin" exact>
-            <i class="bi bi-speedometer2 icon"></i>
-            <span class="text">Dashboard</span>
-          </router-link>
-        </li>
 
-        <li class="submenu">
-          <a href="javascript:void(0)" @click="toggleProductsMenu">
-            <i class="bi bi-grid"></i>
-            <span class="text">Products</span>
-            <i class="bi bi-chevron-right arrow" :class="{ rotate: productsMenuOpen }"></i>
-          </a>
-          <ul v-if="productsMenuOpen" class="submenu-list">
-            <li><router-link to="/admin/dresses">Dresses</router-link></li>
-            <li><router-link to="/admin/accessories">Accessories</router-link></li>
-            <li><router-link to="/admin/bags">Bags</router-link></li>
-            <li><router-link to="/admin/shoes">Shoes</router-link></li>
-          </ul>
-        </li>
+  <!-- Dashboard -->
+  <li>
+    <router-link
+      to="/admin"
+      exact-active-class="active-link"
+    >
+      <i class="bi bi-speedometer2 icon"></i>
+      <span class="text">Dashboard</span>
+    </router-link>
+  </li>
 
-        <li>
-          <router-link to="/admin/orders">
-            <i class="bi bi-table"></i>
-            <span class="text">Orders</span>
-          </router-link>
-        </li>
+  <li class="submenu">
+    <a href="javascript:void(0)" @click="toggleProductsMenu">
+      <i class="bi bi-grid"></i>
+      <span class="text">Products</span>
+      <i class="bi bi-chevron-right arrow" :class="{ rotate: productsMenuOpen }"></i>
+    </a>
+    <ul v-if="productsMenuOpen" class="submenu-list">
+      <li>
+        <router-link to="/admin/dresses" exact-active-class="active-link">Dresses</router-link>
+      </li>
+      <li>
+        <router-link to="/admin/accessories" exact-active-class="active-link">Accessories</router-link>
+      </li>
+      <li>
+        <router-link to="/admin/bags" exact-active-class="active-link">Bags</router-link>
+      </li>
+      <li>
+        <router-link to="/admin/shoes" exact-active-class="active-link">Shoes</router-link>
+      </li>
+    </ul>
+  </li>
 
-        <li>
-          <router-link to="/admin/customers">
-            <i class="bi bi-people-fill"></i>
-            <span class="text">Customers</span>
-          </router-link>
-        </li>
+  <li>
+    <router-link to="/admin/orders" exact-active-class="active-link">
+      <i class="bi bi-table"></i>
+      <span class="text">Orders</span>
+    </router-link>
+  </li>
 
-        <li>
-          <router-link to="/admin/users">
-            <i class="bi bi-people-fill"></i>
-            <span class="text">Users</span>
-          </router-link>
-        </li>
+  <li>
+    <router-link to="/admin/customers" exact-active-class="active-link">
+      <i class="bi bi-people-fill"></i>
+      <span class="text">Customers</span>
+    </router-link>
+  </li>
 
-        <li>
-          <router-link to="/admin/reviews">
-            <i class="bi bi-file-text"></i>
-            <span class="text">Review</span>
-          </router-link>
-        </li>
+  <li>
+    <router-link to="/admin/users" exact-active-class="active-link">
+      <i class="bi bi-people-fill"></i>
+      <span class="text">Users</span>
+    </router-link>
+  </li>
 
-        <li class="submenu">
-          <a href="javascript:void(0)" @click="toggleRolesMenu">
-            <i class="bi bi-person-lock"></i>
-            <span class="text">Roles & Permissions</span>
-            <i class="bi bi-chevron-right arrow" :class="{ rotate: productsMenuOpen }"></i>
-          </a>
-          <ul v-if="rolesMenuOpen" class="submenu-list">
-            <li><router-link to="/admin/roles">Roles</router-link></li>
-            <li><router-link to="/admin/permissions">Permissions</router-link></li>
-          </ul>
-        </li>
+  <li>
+    <router-link to="/admin/reviews" exact-active-class="active-link">
+      <i class="bi bi-file-text"></i>
+      <span class="text">Review</span>
+    </router-link>
+  </li>
 
-        <li>
-          <router-link to="/admin/userprofile">
-            <i class="bi bi-person-circle"></i>
-            <span class="text">User Profile</span>
-          </router-link>
-        </li>
-      </ul>
+  <li>
+    <router-link to="/admin/newsletter" exact-active-class="active-link">
+      <i class="bi bi-envelope"></i>
+      <span class="text">Newsletter Subscribers</span>
+    </router-link>
+  </li>
+
+  <li class="submenu">
+    <a href="javascript:void(0)" @click="toggleRolesMenu">
+      <i class="bi bi-person-lock"></i>
+      <span class="text">Roles & Permissions</span>
+      <i class="bi bi-chevron-right arrow" :class="{ rotate: rolesMenuOpen }"></i>
+    </a>
+    <ul v-if="rolesMenuOpen" class="submenu-list">
+      <li>
+        <router-link to="/admin/roles" exact-active-class="active-link">Roles</router-link>
+      </li>
+      <li>
+        <router-link to="/admin/permissions" exact-active-class="active-link">Permissions</router-link>
+      </li>
+    </ul>
+  </li>
+
+  <li>
+    <router-link to="/admin/userprofile" exact-active-class="active-link">
+      <i class="bi bi-person-circle"></i>
+      <span class="text">User Profile</span>
+    </router-link>
+  </li>
+
+</ul>
+
     </aside>
 
     <div class="content">
@@ -92,28 +118,45 @@
             <option value="nl">Dutch</option>
           </select>
 
-          <div class="profile-dropdown" ref="profileRef">
-            <img :src="admin.avatar || profileImage" alt="avatar" class="avatar" @click="toggleProfileMenu" />
-            <div v-if="showProfileMenu" class="dropdown-menu show">
-              <p>{{ admin.name }}</p>
-              <router-link to="/admin/userprofile" @click="closeProfileMenu">Profile</router-link>
-              <button @click="logout">Logout</button>
-            </div>
-          </div>
-
           <div class="notification-dropdown" ref="notifRef">
             <div class="bell" @click="toggleNotifications">
               <i class="bi bi-bell"></i>
-              <span v-if="unreadCount > 0" class="badge">{{ unreadCount }}</span>
+              <span v-if="unreadCount > 0" class="badge">{{
+                unreadCount
+              }}</span>
             </div>
             <div v-if="showNotifications" class="notif-menu">
-              <p v-if="notifications.length === 0">No notifications</p>
+              <p v-if="notifications.length === 0">
+                No notifications
+                    </p>
               <ul v-else>
-                <li v-for="notif in notifications" :key="notif.id" @click="markAsRead(notif.id)">
-                  <span>{{ notif.data.message }}</span>
-                  <small>Order #{{ notif.data.order_id }}</small>
+                <li
+                  v-for="notif in notifications"
+                  :key="notif.id"
+                  @click="markAndRedirect(notif)"
+                  :class="{ unread: !notif.read_at }"
+                >
+
+                  <span> {{ notif.data.customer_name }} {{ notif.data.message }}</span>
+                  <small> {{ notif.data.amount }} - #{{ notif.data.order_id }} </small>
                 </li>
               </ul>
+            </div>
+          </div>
+
+          <div class="profile-dropdown" ref="profileRef">
+            <img
+              :src="admin.avatar || profileImage"
+              alt="avatar"
+              class="avatar"
+              @click="toggleProfileMenu"
+            />
+            <div v-if="showProfileMenu" class="dropdown-menu show">
+              <p>{{ admin.name }}</p>
+              <router-link to="/admin/userprofile" @click="closeProfileMenu"
+                >Profile</router-link
+              >
+              <button @click="logout">Logout</button>
             </div>
           </div>
         </div>
@@ -122,27 +165,45 @@
       <main class="page-content">
         <div v-if="$route.path === '/admin'" class="dashboard-cards">
           <div class="card dresses-card">
-            <div class="card-header"><span class="icon"></span><h3>Total Dresses</h3></div>
+            <div class="card-header">
+              <span class="icon"></span>
+              <h3>Total Dresses</h3>
+            </div>
             <p class="count">{{ totalDresses }}</p>
           </div>
           <div class="card accessories-card">
-            <div class="card-header"><span class="icon"></span><h3>Total Accessories</h3></div>
+            <div class="card-header">
+              <span class="icon"></span>
+              <h3>Total Accessories</h3>
+            </div>
             <p class="count">{{ totalAccessories }}</p>
           </div>
           <div class="card shoes-card">
-            <div class="card-header"><span class="icon"></span><h3>Total Shoes</h3></div>
+            <div class="card-header">
+              <span class="icon"></span>
+              <h3>Total Shoes</h3>
+            </div>
             <p class="count">{{ totalShoes }}</p>
           </div>
           <div class="card bags-card">
-            <div class="card-header"><span class="icon"></span><h3>Total Bags</h3></div>
+            <div class="card-header">
+              <span class="icon"></span>
+              <h3>Total Bags</h3>
+            </div>
             <p class="count">{{ totalBags }}</p>
           </div>
           <div class="card orders-card">
-            <div class="card-header"><span class="icon"></span><h3>Total Orders</h3></div>
+            <div class="card-header">
+              <span class="icon"></span>
+              <h3>Total Orders</h3>
+            </div>
             <p class="count">{{ totalOrders }}</p>
           </div>
           <div class="card customers-card">
-            <div class="card-header"><span class="icon"></span><h3>Total Customers</h3></div>
+            <div class="card-header">
+              <span class="icon"></span>
+              <h3>Total Customers</h3>
+            </div>
             <p class="count">{{ totalCustomers }}</p>
           </div>
         </div>
@@ -159,159 +220,207 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import axios from 'axios'
-import router from '@/router/router.js'
-import profileImage from "@/assets/profile.png"
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import axios from "axios";
+import profileImage from "@/assets/profile.png";
 
-const totalDresses = ref(0)
-const totalAccessories = ref(0)
-const totalShoes = ref(0)
-const totalBags = ref(0)
-const totalOrders = ref(0)
-const totalCustomers = ref(0)
-const notifications = ref([])
-const unreadCount = ref(0)
-const showNotifications = ref(false)
+import { useRouter } from "vue-router";
+const routerInstance = useRouter();
 
-const admin = ref({ name: '', avatar: '' })
-const showProfileMenu = ref(false)
-const profileRef = ref(null)
-const notifRef = ref(null)
-const sidebarOpen = ref(false)
-const rolesMenuOpen = ref(false)
-const productsMenuOpen = ref(false)
+const totalDresses = ref(0);
+const totalAccessories = ref(0);
+const totalShoes = ref(0);
+const totalBags = ref(0);
+const totalOrders = ref(0);
+const totalCustomers = ref(0);
+const notifications = ref([]);
+const unreadCount = ref(0);
+const showNotifications = ref(false);
 
-const toggleProductsMenu = () => productsMenuOpen.value = !productsMenuOpen.value
-const toggleRolesMenu = () => rolesMenuOpen.value = !rolesMenuOpen.value
-const toggleProfileMenu = () => showProfileMenu.value = !showProfileMenu.value
-const closeProfileMenu = () => showProfileMenu.value = false
-const toggleNotifications = () => showNotifications.value = !showNotifications.value
+const admin = ref({ name: "", avatar: "" });
+const showProfileMenu = ref(false);
+const profileRef = ref(null);
+const notifRef = ref(null);
+const sidebarOpen = ref(false);
+const rolesMenuOpen = ref(false);
+const productsMenuOpen = ref(false);
+
+const toggleProductsMenu = () =>
+  (productsMenuOpen.value = !productsMenuOpen.value);
+const toggleRolesMenu = () => (rolesMenuOpen.value = !rolesMenuOpen.value);
+const toggleProfileMenu = () =>
+  (showProfileMenu.value = !showProfileMenu.value);
+const closeProfileMenu = () => (showProfileMenu.value = false);
+const toggleNotifications = () =>
+  (showNotifications.value = !showNotifications.value);
 
 const handleClickOutside = (event) => {
-  if (profileRef.value && !profileRef.value.contains(event.target)) closeProfileMenu()
-  if (notifRef.value && !notifRef.value.contains(event.target)) showNotifications.value = false
-}
+  if (profileRef.value && !profileRef.value.contains(event.target))
+    closeProfileMenu();
+  if (notifRef.value && !notifRef.value.contains(event.target))
+    showNotifications.value = false;
+};
 
-const token = localStorage.getItem('auth_token')
+const token = localStorage.getItem("auth_token");
 
 const fetchNotifications = async () => {
   try {
-    const res = await axios.get('/api/admin/notifications', {
-      headers: { Authorization: `Bearer ${token}` }
+    const res = await axios.get("/api/admin/notifications", {
+      headers: { Authorization: `Bearer ${token}` },
     });
     notifications.value = res.data;
-    unreadCount.value = res.data.filter(n => !n.read_at).length;
+    unreadCount.value = res.data.filter((n) => !n.read_at).length;
   } catch (err) {
-    console.error('Error fetching notifications:', err);
+    console.error("Error fetching notifications:", err);
   }
-}
+};
 
-// Polling every 10 seconds
 let notificationInterval = null;
 onMounted(() => {
   fetchNotifications();
-  notificationInterval = setInterval(fetchNotifications, 10000); // 10 sec
+  notificationInterval = setInterval(fetchNotifications, 10000);
 });
 
 onBeforeUnmount(() => {
   clearInterval(notificationInterval);
 });
 
-
 const markAsRead = async (id) => {
   try {
-    await axios.put(`/api/admin/notifications/${id}/read`, {}, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    await axios.put(
+      `/api/admin/notifications/${id}/read`,
+      {},
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     fetchNotifications();
   } catch (err) {
-    console.error('Error marking as read:', err);
+    console.error("Error marking as read:", err);
   }
-}
+};
+
+const markAndRedirect = async (notif) => {
+  await markAsRead(notif.id);
+  showNotifications.value = false;
+
+  if (routerInstance.currentRoute.value.path !== '/admin/orders') {
+    await routerInstance.push("/admin/orders");
+  }
+
+  setTimeout(() => {
+    window.dispatchEvent(
+      new CustomEvent('show-order-details', {
+        detail: { orderId: notif.data.order_id }
+      })
+    );
+  }, 100);
+};
 
 const fetchTotals = async () => {
   try {
-    const dressesRes = await axios.get('/api/admin/dresses', { headers: { Authorization: `Bearer ${token}` } })
-    totalDresses.value = dressesRes.data.length
-    const accessoriesRes = await axios.get('/api/admin/accessories', { headers: { Authorization: `Bearer ${token}` } })
-    totalAccessories.value = accessoriesRes.data.length
-    const bagsRes = await axios.get('/api/admin/bags', { headers: { Authorization: `Bearer ${token}` } })
-    totalBags.value = bagsRes.data.length
-    const shoesRes = await axios.get('/api/admin/shoes', { headers: { Authorization: `Bearer ${token}` } })
-    totalShoes.value = shoesRes.data.length
-    const customersRes = await axios.get('/api/admin/customers', { headers: { Authorization: `Bearer ${token}` } })
-    totalCustomers.value = customersRes.data.length
-    const ordersRes = await axios.get('/api/admin/orders', { headers: { Authorization: `Bearer ${token}` } })
-    totalOrders.value = ordersRes.data.length
-  } catch (err) { console.error(err) }
-}
+    const dressesRes = await axios.get("/api/admin/dresses", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    totalDresses.value = dressesRes.data.length;
+    const accessoriesRes = await axios.get("/api/admin/accessories", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    totalAccessories.value = accessoriesRes.data.length;
+    const bagsRes = await axios.get("/api/admin/bags", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    totalBags.value = bagsRes.data.length;
+    const shoesRes = await axios.get("/api/admin/shoes", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    totalShoes.value = shoesRes.data.length;
+    const customersRes = await axios.get("/api/admin/customers", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    totalCustomers.value = customersRes.data.length;
+    const ordersRes = await axios.get("/api/admin/orders", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    totalOrders.value = ordersRes.data.length;
+  } catch (err) {
+    console.error(err);
+  }
+};
 
-const updateDressesCount = () => fetchTotals()
-const updateCustomersCount = () => fetchTotals()
+const updateDressesCount = () => fetchTotals();
+const updateCustomersCount = () => fetchTotals();
 
 const fetchAdminProfile = async () => {
-  if (!token) return router.push('/login')
+  if (!token) return routerInstance.push("/login");
   try {
-    const res = await axios.get('/api/admin/profile', { headers: { Authorization: `Bearer ${token}` } })
-    admin.value = res.data.admin || res.data
-  } catch (err) { console.error(err); router.push('/admin') }
-}
+    const res = await axios.get("/api/admin/profile", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    admin.value = res.data.admin || res.data;
+  } catch (err) {
+    console.error(err);
+    routerInstance.push("/admin");
+  }
+};
 
 const logout = () => {
-  localStorage.removeItem('auth_token')
-  localStorage.removeItem('user')
-  localStorage.removeItem('roles')
-  router.push('/login')
-}
+  localStorage.removeItem("auth_token");
+  localStorage.removeItem("user");
+  localStorage.removeItem("roles");
+  routerInstance.push("/login");
+};
 
 onMounted(() => {
-  fetchTotals()
-  fetchAdminProfile()
-  fetchNotifications()
-  document.addEventListener('click', handleClickOutside)
-})
+  fetchTotals();
+  fetchAdminProfile();
+  fetchNotifications();
+  document.addEventListener("click", handleClickOutside);
+});
 
-onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
+onBeforeUnmount(() =>
+  document.removeEventListener("click", handleClickOutside)
+);
 </script>
 
 <style scoped>
-
 .admin-layout {
-display: flex;
-min-height: 100vh;
-flex-direction: row;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: row;
+
 }
 
 .admin-layout.dark {
-background: #1f2937;
-color: white;
+  background: #1f2937;
+  color: white;
 }
 
 .sidebar {
-width: 220px;
-background: #1f2937;
-color: white;
-padding: 20px;
-position: fixed;
-top: 0;
-left: 0;
-height: 100vh;
-overflow-y: auto;
-transition: transform 0.3s ease;
-z-index: 1000;
+  width: 220px;
+  background: #1f2937;
+  color: white;
+  padding: 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+  z-index: 2000;
 }
 
+
 .sidebar-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
 }
 
 .logo {
-font-size: 24px;
-font-weight: bold;
+  font-size: 24px;
+  font-weight: bold;
 }
 
 .close-btn {
@@ -326,24 +435,45 @@ font-weight: bold;
 }
 
 .menu {
-list-style: none;
-padding: 0;
-margin: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 .menu li {
-margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .menu li a {
-display: flex;
-align-items: center;
-gap: 10px;
-padding: 10px 12px;
-color: white;
-text-decoration: none;
-border-radius: 6px;
-transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: #d1d5db;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.2s ease;
 }
+.menu li a.active-link {
+  background-color: #1f2937;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.menu li a:hover {
+  background-color: #374151;
+  color: white;
+}
+.submenu-list li a.active-link {
+  color: white;
+  font-weight: bold;
+}
+
+.submenu a .arrow.rotate {
+  transform: rotate(90deg);
+  transition: transform 0.3s;
+}
+
+
 
 .content {
   margin-left: 220px;
@@ -351,22 +481,29 @@ transition: background 0.2s;
   display: flex;
   flex-direction: column;
   margin-bottom: 20px;
+  padding-top: 70px;
 }
-
 
 .navbar {
-height: 80px;
-background: #fff;
-padding: 0 20px;
-display: flex;
-align-items: center;
-box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  position: fixed;
+  top: 0;
+  left: 220px;
+  right: 0;
+  height: 60px;
+  background: #fff;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
+
+
 .navbar-right {
-margin-left: auto;
-display: flex;
-align-items: center;
-gap: 15px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
 .hamburger {
@@ -378,67 +515,68 @@ gap: 15px;
   color: #1f2937;
 }
 .language-select {
-padding: 5px 8px;
-border-radius: 6px;
-border: 1px solid #ccc;
-background: #fff;
-cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
 }
 
 .profile-dropdown {
-position: relative;
+  position: relative;
 }
 .avatar {
-width: 42px;
-height: 42px;
-border-radius: 50%;
-cursor: pointer;
-border: 2px solid #1f2937;
-object-fit: cover;
-transition: 0.2s;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #1f2937;
+  object-fit: cover;
+  transition: 0.2s;
 }
 
 .avatar:hover {
-transform: scale(1.05);
+  transform: scale(1.05);
 }
 
 .dropdown-menu {
-position: absolute;
-right: 0; top: 52px;
-background: #fff;
-border-radius: 12px;
-min-width: 180px;
-padding: 12px 10px;
-box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-display: flex;
-flex-direction: column;
-gap: 8px;
-z-index: 2000;
+  position: absolute;
+  right: 0;
+  top: 52px;
+  background: #fff;
+  border-radius: 12px;
+  min-width: 180px;
+  padding: 12px 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2000;
 }
 
 .dropdown-menu p {
-margin: 0;
-font-weight: 600;
-color: #1f2937;
-font-size: 14px;
-text-align: center;
+  margin: 0;
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 14px;
+  text-align: center;
 }
 
-.dropdown-menu a, .dropdown-menu button {
-padding: 6px 10px;
-border-radius: 6px;
-
+.dropdown-menu a,
+.dropdown-menu button {
+  padding: 6px 10px;
+  border-radius: 6px;
 }
 .dropdown-menu a:hover {
-background: #f0f0f0;
+  background: #f0f0f0;
 }
 .dropdown-menu button {
-background: #ef4444;
-color: white;
-border: none;
+  background: #ef4444;
+  color: white;
+  border: none;
 }
 .dropdown-menu button:hover {
-background: #dc2626;
+  background: #dc2626;
 }
 .submenu-list {
   list-style: none;
@@ -458,7 +596,6 @@ background: #dc2626;
   font-weight: bold;
 }
 
-
 .page-content {
   padding: 30px 30px;
   flex: 1;
@@ -477,7 +614,7 @@ background: #dc2626;
   padding: 20px;
   border-radius: 12px;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -487,7 +624,7 @@ background: #dc2626;
 
 .card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .card-header {
@@ -510,15 +647,27 @@ background: #dc2626;
   margin: 10px 0 0;
 }
 
-.dresses-card { border-top: 4px solid #ef4444; }
-.accessories-card { border-top: 4px solid #f59e0b; }
-.shoes-card { border-top: 4px solid #3b82f6; }
-.bags-card { border-top: 4px solid #10b981; }
-.orders-card { border-top: 4px solid #8b5cf6; }
-.customers-card { border-top: 4px solid #ec4899; }
+.dresses-card {
+  border-top: 4px solid #ef4444;
+}
+.accessories-card {
+  border-top: 4px solid #f59e0b;
+}
+.shoes-card {
+  border-top: 4px solid #3b82f6;
+}
+.bags-card {
+  border-top: 4px solid #10b981;
+}
+.orders-card {
+  border-top: 4px solid #8b5cf6;
+}
+.customers-card {
+  border-top: 4px solid #ec4899;
+}
 
-
-.submenu  a, .dropdown-toggle {
+.submenu a,
+.dropdown-toggle {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -530,12 +679,14 @@ background: #dc2626;
   position: relative;
 }
 
-.submenu  a .text, .dropdown-toggle .text {
+.submenu a .text,
+.dropdown-toggle .text {
   flex: 1;
   min-width: 120px;
 }
 
-.submenu a .arrow, .dropdown-toggle .arrow {
+.submenu a .arrow,
+.dropdown-toggle .arrow {
   position: absolute;
   right: 12px;
   font-size: 12px;
@@ -575,7 +726,7 @@ background: #dc2626;
   top: 40px;
   background: #fff;
   border-radius: 10px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   min-width: 240px;
   max-height: 300px;
   overflow-y: auto;
@@ -592,43 +743,53 @@ background: #dc2626;
   padding: 10px;
   border-bottom: 1px solid #eee;
   cursor: pointer;
+  background: #fff;
+  color: #1f2937;
+  transition: background 0.2s;
+  list-style: none;
+  align-items: center;
+}
+
+.notif-menu li.unread {
+  background: #f0f9ff;
+  font-weight: bold;
+  color: green;
 }
 
 .notif-menu li:hover {
-  background: #f9f9f9;
+  background: #e5e7eb;
 }
 
 .notif-menu small {
   display: block;
-  color: #666;
+  color: #666666;
   font-size: 12px;
   margin-top: 2px;
 }
 
-
 @media (max-width: 1024px) {
   .sidebar {
-transform: translateX(-100%);
-}
+    transform: translateX(-100%);
+  }
   .sidebar.open {
-transform: translateX(0);
-}
+    transform: translateX(0);
+  }
   .content {
-margin-left: 0;
-}
+    margin-left: 0;
+  }
   .hamburger {
-display: inline-block;
-}
+    display: inline-block;
+  }
   .close-btn {
-display: inline-block;
-}
+    display: inline-block;
+  }
 }
 @media (max-width: 768px) {
   .dashboard-cards {
-flex-direction: column;
-}
+    flex-direction: column;
+  }
   .navbar {
-justify-content: space-between;
-}
+    justify-content: space-between;
+  }
 }
 </style>

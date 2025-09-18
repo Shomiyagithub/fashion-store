@@ -202,98 +202,169 @@ export default {
 
 <style scoped>
 .page-container {
-padding: 20px;
- }
+  padding: 25px;
+  max-width: 1000px;
+  margin: 0 auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.title {
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
 .btn-create {
-background: #2e5c48;
-color: white;
-padding: 8px 15px;
-border-radius: 8px;
-border: none;
-cursor: pointer;
+  background: #2e5c48;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 15px;
+  transition: background 0.3s;
 }
+.btn-create:hover {
+  background: #244137;
+}
+
+.roles-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.95rem;
+}
+
+.roles-table th, .roles-table td {
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+
+.roles-table th {
+  background-color: #4c5254;
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.roles-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.roles-table tbody tr:hover {
+  background-color: #f1f1f1;
+  transition: 0.3s;
+}
+
 .btn-edit {
-background: #ffc107;
-color: white;
-padding: 6px 12px;
-border-radius: 6px;
-border: none;
-cursor: pointer;
-margin-right: 8px;
+  background: #ffc107;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  margin-right: 6px;
 }
+.btn-edit:hover {
+  background: #e0a800;
+}
+
 .btn-delete {
-background: #dc3545;
-color: white;
-padding: 6px 12px;
-border-radius: 6px;
-border: none;
-cursor: pointer;
+  background: #dc3545;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
 }
+.btn-delete:hover {
+  background: #c82333;
+}
+
 .input {
-width: 100%;
-padding: 6px;
-margin: 8px 0;
-border: 1px solid #ccc;
-border-radius: 8px;
+  width: 100%;
+  padding: 8px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
+
 .modal {
-position: fixed;
-top:0; left:0;
-right:0;
-bottom:0;
-background: rgba(0,0,0,0.5);
-display:flex;
-justify-content:center;
-align-items:center;
+  position: fixed;
+  top:0; left:0;
+  right:0; bottom:0;
+  background: rgba(0,0,0,0.5);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index: 1000;
 }
+
 .modal-content {
-background:#fff;
-padding:20px;
-border-radius:12px;
-width:400px;
+  background:#fff;
+  padding:25px;
+  border-radius:12px;
+  width:400px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
 }
+
 .actions {
-margin-top:15px;
-display:flex;
-justify-content:flex-end;
+  margin-top:20px;
+  display:flex;
+  justify-content:flex-end;
 }
+
 .btn {
-background:#28a745;
-color:white;
-padding:6px 12px;
-margin-right:8px;
-border-radius:8px;
-border:none;
-cursor:pointer;
+  background:#28a745;
+  color:white;
+  padding:6px 12px;
+  margin-right:8px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  transition: background 0.3s;
 }
+.btn:hover {
+  background:#218838;
+}
+
 .btn-cancel {
-background:#6c757d;
-color:white;
-padding:6px 12px;
-border-radius:8px;
-border:none;
-cursor:pointer;
+  background:#6c757d;
+  color:white;
+  padding:6px 12px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+}
+.btn-cancel:hover {
+  background:#5a6268;
+}
+
+.permissions-list {
+  margin-top: 15px;
 }
 .checkbox {
-margin:5px 0;
+  margin:5px 0;
+  display: flex;
+  align-items: center;
 }
+.checkbox label {
+  margin-left: 8px;
+}
+
 .field-error {
-color:#dc2626;
-font-size:0.85rem;
-}
-.roles-table {
-width:100%;
-border-collapse:collapse;
-margin-top:15px;
-}
-.roles-table th, .roles-table td {
-padding:10px 15px;
-border:1px solid #ddd;
-text-align:left;
+  color:#dc2626;
+  font-size:0.85rem;
+  margin-top: 4px;
 }
 
 .text-muted {
-color:#6c757d;
-font-style:italic;
+  color:#6c757d;
+  font-style:italic;
 }
+
 </style>

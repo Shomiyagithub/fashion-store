@@ -101,85 +101,124 @@ const closeForm = () => {
 </script>
 
 <style scoped>
-.modal-overlay{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  background:rgba(0,0,0,0.5);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
-.modal-card{
-  background:white;
-  padding:20px;
-  border-radius:8px;
-  width:400px;
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 10px;
 }
 
-.form-group{
-    margin-bottom:15px;
- }
-.form-group input{
-    width:100%;
-    padding:6px;
-    border:1px solid #ccc;
-    border-radius:4px;
+.modal-card {
+  background: #fff;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
-.modal-actions{
-    display:flex;
-    justify-content:flex-end;
-    gap:10px;
+
+form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
 }
-.save-btn{
-    background:#4f46e5;
-    color:white;
-    padding:6px 12px;
-    border:none;
-    border-radius:4px;
-    cursor:pointer;
-}
-.save-btn:hover{
-    background:#4338ca;
-}
-.close-btn{
-    background:gray;
-    color:white;
-    padding:6px 12px;
-    border:none;
-    border-radius:4px;
-    cursor:pointer;
-}
-.preview img{
-    width:60px;
-    height:60px;
-    object-fit:cover;
-    border-radius:4px;
-    margin-top:5px;
-}
-    .form-group {
-  margin-bottom: 15px;
+
+.form-group {
+  display: flex;
+  flex-direction: column;
 }
 
 .form-group label {
-  display: block;
-  font-weight: 400;
-  color: #1f2937;
-  margin-bottom: 5px;
+  font-weight: 600;
+  color: #4b5563;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 2px rgba(79,70,229,0.15);
+}
+
+.preview {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.preview img {
+  max-width: 200px;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.save-btn, .close-btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.save-btn {
+  background: #4f46e5;
+  color: white;
+}
+
+.save-btn:hover {
+  background: #4338ca;
+}
+
+.close-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.close-btn:hover {
+  background: #dc2626;
 }
 
 .form-group .radio-group {
   display: flex;
-  gap: 15px;
+  gap: 10px;
   align-items: center;
 }
 
 .form-group input[type="radio"] {
   accent-color: black;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   cursor: pointer;
 }
 
@@ -191,5 +230,16 @@ const closeForm = () => {
 
 .form-group .radio-label:hover {
   color: #4f46e5;
+}
+
+@media (max-width: 480px) {
+  .modal-card {
+    max-width: 95%;
+    padding: 15px;
+  }
+  .preview img {
+    max-width: 150px;
+    max-height: 150px;
+  }
 }
 </style>

@@ -19,8 +19,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\NotificationController;
-
-
+use App\Http\Controllers\Admin\NewsletterController;
 
 // Public routes
 Route::get('/dresses', [DressController::class, 'index']);
@@ -31,10 +30,14 @@ Route::get('/reviews/{type}/{id}', [ReviewController::class, 'index']);
 Route::post('/reviews/{type}/{id}', [ReviewController::class, 'store']);
 Route::get('/sale', [SaleController::class, 'index']);
 Route::get('/newarrivals', [NewArrivalController::class, 'index']);
-
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/checkout', [OrderController::class, 'placeOrder']);
+Route::post('/orders', [OrderController::class, 'placeOrder']);
 
+
+// Public newsletter subscription
+Route::post('/newsletter', [NewsletterController::class, 'subscribe']);
 
 // Authenticated user routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -45,12 +48,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Checkout
-    Route::post('/checkout', [OrderController::class, 'placeOrder']);
+    // Roles & Permissions
+    Route::apiResource('roles', RoleController::class);
+    Route::apiResource('permissions', PermissionController::class);
 
-    Route::post('/orders', [OrderController::class, 'placeOrder']);
+    // Admin-only newsletter management
+    Route::get('/admin/newsletter-subscribers', [NewsletterController::class, 'index']);
+    Route::delete('/admin/newsletter-subscribers/{id}', [NewsletterController::class, 'destroy']);
 });
-
 
 // Admin routes with role middleware
 Route::middleware(['auth:sanctum', 'role:admin|super admin'])->prefix('admin')->group(function () {
@@ -73,9 +78,10 @@ Route::middleware(['auth:sanctum', 'role:admin|super admin'])->prefix('admin')->
     Route::delete('/customers/{id}', [AdminCustomerController::class, 'destroy']);
 
     // Admin reviews
-    Route::apiResource('reviews', AdminReviewController::class)->except(['store', 'create', 'show']);
-    Route::put('/reviews/{id}/approve', [AdminReviewController::class, 'approve']);
-    Route::put('/reviews/{id}/reject', [AdminReviewController::class, 'reject']);
+    Route::get('/review', [AdminReviewController::class, 'index']);
+    Route::put('/review/{id}/approve', [AdminReviewController::class, 'approve']);
+    Route::put('/review/{id}/reject', [AdminReviewController::class, 'reject']);
+    Route::delete('/review/{id}', [AdminReviewController::class, 'destroy']);
 
     // Admin orders
     Route::get('/orders', [AdminOrderController::class, 'index']);
@@ -83,11 +89,7 @@ Route::middleware(['auth:sanctum', 'role:admin|super admin'])->prefix('admin')->
     Route::put('/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
     Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy']);
 
-    // Roles & Permissions
-    Route::apiResource('roles', RoleController::class);
-    Route::apiResource('permissions', PermissionController::class);
-
-    // Notifications for admin
+    // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
     Route::get('/notifications/unread/count', [NotificationController::class, 'unreadCount']);

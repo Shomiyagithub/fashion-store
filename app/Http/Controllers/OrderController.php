@@ -21,7 +21,7 @@ class OrderController extends Controller
             'method' => 'required|in:takeaway,delivery',
             'payment_method' => 'required|in:Card,Cash on Delivery',
             'items' => 'required|array|min:1',
-            'items.*.id' => 'required|integer',
+            'items.*.id' => 'nullable|integer',
             'items.*.name' => 'required|string',
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.price' => 'required|numeric|min:0',
@@ -44,6 +44,7 @@ class OrderController extends Controller
         foreach ($validated['items'] as $item) {
             OrderItem::create([
                 'order_id' => $order->id,
+                'product_id' => $item['id'] ?? null,
                 'name' => $item['name'],
                 'quantity' => $item['quantity'],
                 'size' => $item['size'] ?? null,
@@ -51,8 +52,14 @@ class OrderController extends Controller
             ]);
         }
 
-        $admins = User::role('admin')->get();
-        Notification::send($admins, new NewOrderNotification($order));
+        $admins = User::role(['admin', 'super admin'])->get();
+         foreach ($admins as $admin) {
+          try {
+              $admin->notify(new NewOrderNotification($order));
+    }     catch (\Exception $e) {
+              \Log::error("Notification failed: " . $e->getMessage());
+    }
+}
 
         return response()->json([
             'message' => 'Order placed successfully!',

@@ -87,14 +87,25 @@ export default {
     };
   },
   methods: {
-    subscribeNewsletter() {
-      if (!this.subscriberEmail) {
-        this.newsletterMessage = "Please enter your email.";
-        return;
-      }
+   subscribeNewsletter() {
+  if (!this.subscriberEmail) {
+    this.newsletterMessage = "Please enter your email.";
+    return;
+  }
+
+  axios.post('/api/newsletter', { email: this.subscriberEmail })
+    .then(() => {
       this.newsletterMessage = `Thank you for subscribing, ${this.subscriberEmail}!`;
-      this.subscriberEmail = "";
-    },
+      this.subscriberEmail = '';
+    })
+    .catch(err => {
+      if (err.response && err.response.status === 422) {
+        this.newsletterMessage = 'This email is already subscribed.';
+      } else {
+        this.newsletterMessage = 'Something went wrong, please try again.';
+      }
+    });
+}
   },
 };
 </script>

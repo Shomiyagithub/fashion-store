@@ -28,10 +28,10 @@
       </div>
       <div
         class="banner tops-banner"
-        @click="goToTops"
+        @click="goToDress"
         tabindex="0"
         role="button"
-        aria-label="Go to Tops"
+        aria-label="Go to Dresses"
       >
         <img src="@/assets/top5.png" alt="Tops" />
         <div class="banner-text">Tops</div>
@@ -144,16 +144,25 @@
     </section>
 
     <section class="promotions">
-      <h2 class="promotion-title">{{ $t("Promotions") }}</h2>
-      <div class="promotion-grid">
-        <div class="promo-card" v-for="(promo, index) in promos" :key="index">
-          <img :src="promo.image" :alt="$t(promo.offer)" />
-          <div class="promo-overlay">
-            <p>{{ $t(promo.offer) }}</p>
-          </div>
-        </div>
+  <h2 class="promotion-title">{{ $t("Promotions") }}</h2>
+  <div class="promotion-grid">
+    <div
+      class="promo-card"
+      v-for="(promo, index) in promos"
+      :key="index"
+      @click="addPromoToCart(promo)"
+      tabindex="0"
+      role="button"
+    >
+      <img :src="promo.image" :alt="$t(promo.offer)" />
+      <div class="promo-overlay">
+        <p>{{ $t(promo.offer) }}</p>
+        <p class="promo-price">Rs {{ promo.price }}</p>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
+
   </div>
 </template>
 
@@ -221,13 +230,14 @@ export default {
         { id: 3, name: "Chunky Sandal", price: 6500, image: sandelImage,},
       ],
       promos: [
-        { image: top2Image, offer: "Buy 1 Get 1 Free" },
-        { image: p1Image, offer: "40% Off Today Only" },
-        { image: p3Image, offer: "Weekend Sale 30% Off" },
-        { image: p2Image, offer: "Flash Deal: 25% Off" },
-        { image: p5Image, offer: "Limited Stock: 50% Off" },
-        { image: p4Image, offer: "Hot Drop: 10% Off All" },
+        { image: top2Image, offer: "Buy 1 Get 1 Free", price: 3500 },
+        { image: p1Image, offer: "40% Off Today Only", price: 2400 },
+        { image: p3Image, offer: "Weekend Sale 30% Off", price: 4200 },
+        { image: p2Image, offer: "Flash Deal: 25% Off", price: 2800 },
+        { image: p5Image, offer: "Limited Stock: 50% Off", price: 1500 },
+        { image: p4Image, offer: "Hot Drop: 10% Off All", price: 2000 },
       ],
+
 
       name: "PromoBanner",
 
@@ -271,11 +281,25 @@ export default {
   this.modalItem = {
     ...item,
     price: Number(item.price),
+     image_url: item.image
   };
   this.quantity = 1;
   this.selectedSize = "";
   this.showCartModal = true;
 },
+
+  addPromoToCart(promo) {
+    this.modalItem = {
+      ...promo,
+      image_url: promo.image,
+      price: promo.price
+    };
+    this.quantity = 1;
+    this.selectedSize = "";
+    this.showCartModal = true;
+  },
+
+
 
     closeCartModal() {
       this.showCartModal = false;
@@ -436,17 +460,7 @@ export default {
 .shop-btn:hover {
   background-color: #583333;
 }
-.deny-message {
-  padding: 1rem;
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
-  border-radius: 4px;
-  margin: 1rem auto;
-  font-weight: bold;
-  max-width: 800px;
-  text-align: center;
-}
+
 .hero-image {
   flex: 1 1 600px;
   max-width: 600px;
@@ -470,27 +484,6 @@ export default {
 
 .hero-image img:hover {
   transform: scale(1.05);
-}
-@media (max-width: 480px) {
-  .hero {
-    height: auto;
-    padding: 40px 15px;
-    flex-direction: column;
-  }
-
-  .hero-text h1 {
-    font-size: 1.8rem;
-    line-height: 1.3;
-  }
-
-  .shop-btn {
-    font-size: 1rem;
-    padding: 10px 20px;
-  }
-
-  .hero-content {
-    gap: 20px;
-  }
 }
 
 .category-banners {
@@ -550,25 +543,6 @@ export default {
   text-transform: none;
 }
 
-@media (max-width: 480px) {
-  .category-banners {
-    gap: 12px;
-    padding: 0 10px;
-  }
-
-  .banner {
-    height: 250px !important;
-    min-width: 80%;
-  }
-
-  .banner img {
-    height: 100% !important;
-  }
-
-  .banner-text {
-    font-size: 1.4rem;
-  }
-}
 
 .new-arrivals {
   padding: 40px 20px;
@@ -654,19 +628,6 @@ export default {
   height: 2.5rem;
 }
 
-@media (max-width: 480px) {
-  .new-arrivals {
-    padding: 20px 10px;
-  }
-
-  .arrival-card img {
-    height: auto;
-  }
-
-  .arrival-card button {
-    font-size: 0.85rem;
-  }
-}
 
 .promo-banner.flash-sale {
   position: relative;
@@ -697,6 +658,7 @@ export default {
   margin-bottom: 20px;
 }
 
+
 .banner-content button {
   background-color: #ff4d4d;
   color: white;
@@ -710,25 +672,6 @@ export default {
 
 .banner-content button:hover {
   background-color: #e60000;
-}
-
-@media (max-width: 768px) {
-  .promo-banner.flash-sale {
-    height: 280px;
-    padding-left: 20px;
-  }
-
-  .banner-content h1 {
-    font-size: 2rem;
-  }
-
-  .banner-content p {
-    font-size: 1rem;
-  }
-
-  .banner-content button {
-    font-size: 0.9rem;
-  }
 }
 
 .three-banners {
@@ -777,26 +720,6 @@ export default {
   margin-right: 0;
 }
 
-@media (max-width: 480px) {
-  .three-banners {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 20px 10px;
-  }
-
-  .banner img {
-    height: 250px !important;
-    object-position: top center;
-  }
-
-  .banner-text {
-    font-size: 1.2rem;
-    bottom: 10px;
-    left: 10px;
-    right: 10px;
-  }
-}
-
 .shop-btn {
   background-color: rgb(101, 102, 102);
   color: rgb(13, 8, 8);
@@ -830,6 +753,12 @@ export default {
   margin-right: 1060px;
   margin-top: -40px;
 }
+.promo-price {
+  font-size: 1rem;
+  font-weight: 200;
+  color: black;
+  margin-top: 8pox;
+}
 
 .promotion-grid {
   display: grid;
@@ -851,24 +780,7 @@ export default {
   object-fit: cover;
   display: block;
   transition: transform 0.3s ease;
-}
-
-.promo-card:hover img {
-  transform: scale(1.05);
-}
-@media (max-width: 480px) {
-  .promotion-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .promo-card img {
-    height: 180px;
-  }
-
-  .promotion-title {
-    font-size: 1.5rem;
-    margin-bottom: 15px;
-  }
+  margin-top: 10px;
 }
 
 .popup-overlay {
@@ -877,133 +789,122 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0,0,0,0.55);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  padding: 15px;
+  z-index: 9999;
 }
+
 .popup-card {
+  background: #fff;
   border-radius: 10px;
-  background-color: #fff;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  padding: 15px 20px;
+  max-width: 320px;
+  width: 100%;
   text-align: center;
-  position: relative;
-  margin: 0 auto;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 80px;
-  height: 490px;
-  width: 300px;
+  gap: 10px;
 }
 
 .item-image {
-  width: 180%;
-  max-width: 180px;
-  height: 170px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
-  border-radius: 8px;
-  margin: 0 auto 4px auto;
+  margin: 0 auto;
+  border-radius: 6px;
 }
 
 .item-name {
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: #222;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: -10px;
+  color: #111827;
+  margin: 3px 0;
 }
 
 .item-price {
-  font-weight: 400;
-  color: black;
-  margin-top: -10px;
-}
-.form-group label {
-  font-weight: 600;
-  font-size: 0.8rem;
-  margin-bottom: 4px;
-  color: #333;
-  display: block;
-  text-align: center;
-  letter-spacing: 0.02em;
-  margin-top: 2px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 5px;
 }
 
-select {
-  width: 100%;
-  padding: 4px 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 0.85rem;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.form-group label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.form-group select {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #d1d5db;
+  font-size: 0.9rem;
 }
 
 .quantity-control {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  margin: 0 auto 6px auto;
-  width: fit-content;
-  margin-bottom: 10px;
-}
-.quantity-control button {
-  width: 22px;
-  height: 22px;
-  font-size: 1.2rem;
-  border: none;
-  background: #eee;
-  border-radius: 6px;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0;
-  transition: background-color 0.2s ease;
+  width: 90px;
+  margin-top: 3px;
 }
 
+.quantity-control button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
 .quantity-control button:hover {
-  background-color: #ccc;
+  background: #4338ca;
 }
 
 .quantity-control span {
-  min-width: 20px;
-  font-weight: 600;
-  font-size: 1rem;
-  text-align: center;
-}
-
-.confirm-btn,
-.cancel-btn {
-  padding: 8px 14px;
-  font-size: 0.9rem;
-  border-radius: 22px;
-  margin-top: 4px;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .confirm-btn {
-  background-color: #000;
+  background: #000;
   color: #fff;
-  margin-bottom: 5px;
-  margin-top: 2px;
+  padding: 8px 0;
+  font-weight: 500;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
 }
-
 .confirm-btn:disabled {
-  background-color: #888;
+  background: #888;
   cursor: not-allowed;
 }
-
 .cancel-btn {
-  background-color: #eee;
-  color: #555;
+  background: #f3f4f6;
+  color: #111827;
+  padding: 8px 0;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
 }
-
 .cancel-btn:hover {
-  background-color: #ddd;
+  background: #e5e7eb;
 }
-
 @media (max-width: 480px) {
   .popup-card {
     width: 90%;
@@ -1025,5 +926,62 @@ select {
     font-size: 0.8rem;
     padding: 6px 10px;
   }
+}
+
+@media (max-width: 1024px) {
+  .hero-text h1 {
+    font-size: 2.2rem;
+}
+  .banner-text {
+    font-size: 1.3rem;
+}
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 20px;
+    min-height: 60vh;
+ }
+  .banner {
+    min-width: 200px;
+}
+  .promo-banner.flash-sale {
+    padding: 20px;
+    min-height: 300px;
+}
+}
+
+@media (max-width: 480px) {
+  .hero-text h1 {
+    font-size: 1.8rem;
+}
+  .shop-btn {
+    font-size: 1rem;
+    padding: 8px 16px;
+}
+  .banner-text {
+    font-size: 1rem;
+    bottom: 10px;
+    left: 10px;
+}
+  .arrival-card img {
+    max-height: 250px;
+}
+  .promotion-grid {
+    grid-template-columns: 1fr;
+}
+  .three-banners {
+    grid-template-columns: 1fr;
+}
+  .promo-banner.flash-sale h1 {
+    font-size: 1.5rem;
+}
+  .promo-banner.flash-sale p {
+    font-size: 0.95rem;
+}
+  .popup-card {
+    width: 90%;
+    padding: 12px;
+}
 }
 </style>

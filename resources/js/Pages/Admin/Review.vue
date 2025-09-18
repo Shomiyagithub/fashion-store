@@ -1,6 +1,7 @@
 <template>
-  <div class="reviews-page">
+  <div class="admin-reviews-page">
     <h2>Customer Reviews</h2>
+
     <table class="reviews-table">
       <thead>
         <tr>
@@ -28,118 +29,143 @@
           <td>{{ review.comment }}</td>
           <td>{{ new Date(review.created_at).toLocaleDateString() }}</td>
           <td>
-            <span :class="['status', review.status.toLowerCase()]">{{ review.status }}</span>
+            <span :class="['status', review.status.toLowerCase()]">
+              {{ review.status }}
+            </span>
           </td>
           <td class="actions">
             <button
+              v-if="review.status === 'Pending'"
               @click="approveReview(review.id)"
-              v-if="review.status === 'Pending'"
-              class="approve-btn">Approve</button>
-
+              class="approve-btn"
+            >
+              Approve
+            </button>
             <button
-              @click="rejectReview(review.id)"
               v-if="review.status === 'Pending'"
-              class="reject-btn">Reject</button>
-
-            <button @click="deleteReview(review.id)" class="delete-btn">Delete</button>
+              @click="rejectReview(review.id)"
+              class="reject-btn"
+            >
+              Reject
+            </button>
+            <button @click="deleteReview(review.id)" class="delete-btn">
+              Delete
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
+
+    <div v-if="reviews.length === 0" class="no-reviews">
+      No reviews found.
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import axios from "axios";
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
 
 const reviews = ref([]);
-const token = localStorage.getItem("auth_token");
+const token = localStorage.getItem('auth_token');
 
-const fetchReviews = async () => {
+const fetchReview = async () => {
   try {
-    const res = await axios.get("/api/admin/reviews", {
+    const res = await axios.get('/api/admin/review', {
       headers: { Authorization: `Bearer ${token}` },
     });
     reviews.value = res.data;
   } catch (err) {
-    console.error(err);
+    console.error('Failed to fetch reviews:', err);
+    alert('Failed to load reviews. Check console for details.');
   }
 };
 
 const approveReview = async (id) => {
   try {
-    await axios.put(`/api/admin/reviews/${id}/approve`, null, {
+    await axios.put(`/api/admin/review/${id}/approve`, null, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const index = reviews.value.findIndex(r => r.id === id);
-    if (index !== -1) reviews.value[index].status = "Approved";
+    if (index !== -1) reviews.value[index].status = 'Approved';
   } catch (err) {
     console.error(err);
-    alert("Failed to approve review");
+    alert('Failed to approve review');
   }
 };
 
 const rejectReview = async (id) => {
   try {
-    await axios.put(`/api/admin/reviews/${id}/reject`, null, {
+    await axios.put(`/api/admin/review/${id}/reject`, null, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const index = reviews.value.findIndex(r => r.id === id);
-    if (index !== -1) reviews.value[index].status = "Rejected";
+    if (index !== -1) reviews.value[index].status = 'Rejected';
   } catch (err) {
     console.error(err);
-    alert("Failed to reject review");
+    alert('Failed to reject review');
   }
 };
+
 const deleteReview = async (id) => {
-  if (!confirm("Are you sure you want to delete this review?")) return;
+  if (!confirm('Are you sure you want to delete this review?')) return;
   try {
-    await axios.delete(`/api/admin/reviews/${id}`, {
+    await axios.delete(`/api/admin/review/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     reviews.value = reviews.value.filter(r => r.id !== id);
   } catch (err) {
     console.error(err);
-    alert("Failed to delete review");
+    alert('Failed to delete review');
   }
 };
 
-window.addEventListener("review-submitted", (event) => {
-  reviews.value.unshift(event.detail);
-});
-
-onMounted(fetchReviews);
+onMounted(fetchReview);
 </script>
 
 <style scoped>
-.reviews-page {
-  background: white;
-  padding: 20px;
+.admin-reviews-page {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 25px;
+  background: #fff;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .reviews-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
+  margin-top: 20px;
+  font-size: 0.9rem;
 }
 
 .reviews-table th, .reviews-table td {
-  padding: 12px;
-  border-bottom: 1px solid #eee;
+  padding: 12px 15px;
   text-align: left;
+  border-bottom: 1px solid #eee;
   vertical-align: middle;
 }
 
 .reviews-table th {
-  background-color: #f7f7f7;
+  background-color: #4c5254;
+  color: #fff;
+  text-transform: uppercase;
   font-weight: 600;
 }
 
+.reviews-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.reviews-table tbody tr:hover {
+  background-color: #f1f1f1;
+  transition: 0.3s;
+}
 td i.bi {
   font-size: 1rem;
+  margin-right: 2px;
 }
 
 td i.bi-star-fill {
@@ -151,11 +177,13 @@ td i.bi-star {
 }
 
 .status {
-  padding: 4px 8px;
+  padding: 5px 10px;
   border-radius: 6px;
   font-weight: 500;
-  text-transform: capitalize;
   font-size: 0.85rem;
+  text-transform: capitalize;
+  text-align: center;
+  display: inline-block;
 }
 
 .status.pending {
@@ -175,12 +203,13 @@ td i.bi-star {
 
 .actions button {
   margin-right: 6px;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border: none;
   border-radius: 6px;
   font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.2s ease;
 }
 
 .actions .approve-btn {
@@ -209,4 +238,22 @@ td i.bi-star {
 .actions .delete-btn:hover {
   background-color: #c82333;
 }
+.no-reviews {
+  text-align: center;
+  padding: 25px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .reviews-table th, .reviews-table td {
+    font-size: 0.8rem;
+    padding: 8px 10px;
+  }
+  .actions button {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+}
+
 </style>

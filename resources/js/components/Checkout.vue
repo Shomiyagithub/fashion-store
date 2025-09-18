@@ -2,13 +2,6 @@
   <div class="checkout-container">
     <h2>Checkout</h2>
 
-    <div class="steps">
-      <span :class="{ active: step === 1 }">Cart</span>
-      <span :class="{ active: step === 2 }">Shipping</span>
-      <span :class="{ active: step === 3 }">Payment</span>
-      <span :class="{ active: step === 4 }">Confirm</span>
-    </div>
-
     <div v-if="orderPlaced" class="success-message">
       Thank you! Your order has been placed successfully.
     </div>
@@ -258,36 +251,40 @@ export default {
     };
 
     const placeOrder = async () => {
-      const orderData = {
-        items: cartItems.value.map((item) => ({
-          id: item.id,
-          name: item.name,
-          quantity: item.quantity,
-          size: item.size,
-          price: item.price,
-        })),
-        name: shipping.name,
-        email: shipping.method === "takeaway" ? shipping.email : "",
-        address: shipping.method === "delivery" ? shipping.address : "",
-        phone: shipping.phone,
-        method: shipping.method,
-        payment_method: paymentMethod.value,
-        total: totalPrice.value,
-      };
+  const orderData = {
+    items: cartItems.value.map((item) => ({
+      id: item.id,
+      name: item.name,
+      quantity: item.quantity,
+      size: item.size,
+      price: item.price,
+    })),
+    name: shipping.name,
+    email: shipping.method === "takeaway" ? shipping.email : "",
+    address: shipping.method === "delivery" ? shipping.address : "",
+    phone: shipping.phone,
+    method: shipping.method,
+    payment_method: paymentMethod.value,
+    total: totalPrice.value,
+  };
 
-      try {
-        const token = localStorage.getItem("auth_token");
-        await axios.post("/api/checkout", orderData, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        orderPlaced.value = true;
-        cartItems.value = [];
-        localStorage.removeItem("cart");
-      } catch (err) {
-        console.error(err);
-        alert("Failed to place order.");
-      }
-    };
+  try {
+    const token = localStorage.getItem("auth_token");
+    await axios.post("/api/checkout", orderData, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    orderPlaced.value = true;
+    cartItems.value = [];
+    localStorage.removeItem("cart");
+
+    window.dispatchEvent(new Event("cart-updated"));
+  } catch (err) {
+    console.error(err);
+    alert("Failed to place order.");
+  }
+};
+
 
     return {
       step,

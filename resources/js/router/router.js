@@ -22,7 +22,7 @@ const routes = [
   { path: "/admin", component: () => import("../Layouts/AdminLayout.vue"),
     path: "/admin",
     component: () => import("../Layouts/AdminLayout.vue"),
-    meta: { requiresAuth: true, requiredRoles: ['admin'] },
+    meta: { requiresAuth: true, requiredRoles: ['admin', 'super admin'] },
     children: [
       { path: "dresses", name: "DressList", component: () => import("../Pages/Admin/DressList.vue") },
       { path: "accessories", name: "AccessoriesList", component: () => import("../Pages/Admin/AccessoriesList.vue") },
@@ -32,9 +32,10 @@ const routes = [
       { path: "userprofile", name: "Userprofile", component: () => import("../Pages/Admin/Userprofile.vue") },
       { path: "customers", name: "Customers", component: () => import("../Pages/Admin/Customers.vue") },
       { path: "users", name: "Users", component: () => import("../Pages/Admin/Users.vue") },
-      { path: "review", name: "Review", component: () => import("../Pages/Admin/Review.vue") },
+      { path: "reviews", name: "Reviews", component: () => import("../Pages/Admin/Review.vue") },
       { path: "roles", name: "Roles", component: () => import("../Pages/Admin/Roles.vue") },
       { path: "permissions", name: "Permissions", component: () => import("../Pages/Admin/Permissions.vue") },
+      { path: "newsletter", name: "newsletter", component: () => import("../Pages/Admin/NewsletterSubscribers.vue") },
     ],
   },
 ];
@@ -42,6 +43,25 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+router.beforeEach((to, from, next) => {
+  const user = JSON.parse(localStorage.getItem('user')) || null;
+  const roles = JSON.parse(localStorage.getItem('roles') || '[]');
+
+  if (to.meta.requiresAuth && !user) {
+    return next('/login');
+  }
+
+  if (to.meta.requiredRoles && to.meta.requiredRoles.length > 0) {
+    const hasRole = roles.some(role => to.meta.requiredRoles.includes(role.toLowerCase()));
+    if (!hasRole) {
+      alert('Access Denied');
+      return next(false);
+    }
+  }
+
+  next();
 });
 
 

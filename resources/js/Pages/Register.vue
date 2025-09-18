@@ -80,12 +80,10 @@ const handleRegister = async () => {
   try {
     const { data } = await axios.post('/api/register', { ...form })
 
-    // Save token, user, and roles from backend
     localStorage.setItem('auth_token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
     localStorage.setItem('roles', JSON.stringify(data.user.roles || []))
 
-    // Set default authorization header
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`
 
     // Redirect based on role
@@ -93,7 +91,7 @@ const handleRegister = async () => {
     if (roles.includes('admin')) {
       router.push('/admin')
     } else {
-      router.push('/home')
+      router.push('/login')
     }
 
   } catch (err) {

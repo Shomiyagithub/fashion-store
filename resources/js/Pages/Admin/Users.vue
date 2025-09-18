@@ -216,6 +216,7 @@ li {
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+   font-size: 0.9rem;
 }
 
 li span.role {

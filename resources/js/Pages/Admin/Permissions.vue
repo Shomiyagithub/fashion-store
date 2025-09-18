@@ -20,7 +20,7 @@
         </tr>
       </tbody>
     </table>
-    
+
     <div v-if="showModal" class="modal">
       <div class="modal-content">
         <h3>{{ isEditing ? "Edit Permission" : "Add Permission" }}</h3>
@@ -77,7 +77,6 @@ export default {
         }
       }
     },
-
     openModal() {
       this.isEditing = false;
       this.permissionName = "";
@@ -85,11 +84,9 @@ export default {
       this.errors = [];
       this.showModal = true;
     },
-
     closeModal() {
       this.showModal = false;
     },
-
     async savePermission() {
       this.errors = [];
       if (!this.permissionName.trim()) return this.errors.push("Permission name is required");
@@ -154,37 +151,77 @@ export default {
 
 <style scoped>
 .page-container {
-  padding: 20px;
+  padding: 25px;
+  max-width: 800px;
+  margin: 0 auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
 }
+
+.title {
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.btn-create {
+  background: #007bff;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 15px;
+  transition: background 0.3s;
+}
+.btn-create:hover {
+  background: #0069d9;
+}
+
 .permissions-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
+  margin-top: 10px;
+  font-size: 0.95rem;
 }
-.permissions-table th,
-.permissions-table td {
+
+.permissions-table th, .permissions-table td {
   padding: 10px 15px;
   border: 1px solid #ddd;
   text-align: left;
 }
-.btn-create {
-  background: #007bff;
-  color: white;
-  padding: 8px 15px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-bottom: 10px;
+
+.permissions-table th {
+  background-color: #4c5254;
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
 }
+
+.permissions-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.permissions-table tbody tr:hover {
+  background-color: #f1f1f1;
+  transition: 0.3s;
+}
+
 .btn-edit {
   background: #ffc107;
   color: white;
   padding: 6px 12px;
-  margin-right: 8px;
+  margin-right: 6px;
   border: none;
   border-radius: 6px;
   cursor: pointer;
 }
+.btn-edit:hover {
+  background: #e0a800;
+}
+
 .btn-delete {
   background: #dc3545;
   color: white;
@@ -193,50 +230,73 @@ export default {
   border-radius: 6px;
   cursor: pointer;
 }
+.btn-delete:hover {
+  background: #c82333;
+}
+
 .input {
   width: 100%;
-  padding: 6px;
-  margin: 8px 0;
+  padding: 8px;
+  margin: 10px 0;
   border: 1px solid #ccc;
   border-radius: 8px;
 }
+
 .modal {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top:0; left:0;
+  right:0; bottom:0;
   background: rgba(0,0,0,0.5);
-  display: flex; justify-content: center; align-items: center;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index: 1000;
 }
+
 .modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 12px;
-  width: 400px;
+  background:#fff;
+  padding:25px;
+  border-radius:12px;
+  width:400px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
 }
+
 .actions {
-  margin-top: 15px;
-  display: flex;
-  justify-content: flex-end;
+  margin-top:20px;
+  display:flex;
+  justify-content:flex-end;
 }
+
 .btn {
-  background: #28a745;
-  color: white;
-  padding: 6px 12px;
-  margin-right: 8px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+  background:#28a745;
+  color:white;
+  padding:6px 12px;
+  margin-right:8px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  transition: background 0.3s;
 }
+.btn:hover {
+  background:#218838;
+}
+
 .btn-cancel {
-  background: #6c757d;
-  color: white;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+  background:#6c757d;
+  color:white;
+  padding:6px 12px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
 }
+.btn-cancel:hover {
+  background:#5a6268;
+}
+
 .field-error {
-  color: #dc2626;
-  font-size: 0.85rem;
-  margin-top: 4px;
+  color:#dc2626;
+  font-size:0.85rem;
+  margin-top:4px;
 }
+
 </style>

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB; // <-- ADD THIS
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 
@@ -71,7 +71,6 @@ public function destroy($id)
         $role = Role::find($id);
         if (! $role) return response()->json(['error' => 'Role not found'], 404);
 
-        // Safe pivot deletes
         DB::table('model_has_roles')->where('role_id', $role->id)->delete();
         DB::table('role_has_permissions')->where('role_id', $role->id)->delete();
 

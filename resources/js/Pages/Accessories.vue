@@ -174,15 +174,17 @@ canSubmitReview() {
       console.error("Failed to fetch accessories", err);
     }
   },
-       addToCart(item) {
+ addToCart(item) {
   this.modalItem = {
     ...item,
     price: Number(item.price),
+    image: item.image_url,
   };
   this.quantity = 1;
   this.selectedSize = "";
   this.showCartModal = true;
 },
+
     closeCartModal() {
       this.showCartModal = false;
     },
@@ -301,7 +303,7 @@ async openReviewModal(accessory) {
 }
 .Accessory-card img {
   width: 100%;
-  height: 220px;
+  height: 280px;
   object-fit: cover;
   border-radius: 6px;
   max-width: 100%;
@@ -347,197 +349,205 @@ async openReviewModal(accessory) {
 
 .popup-overlay {
   position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background: rgba(0,0,0,0.55);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
-  z-index: 1000;
+  padding: 15px;
+  z-index: 9999;
 }
+
 .popup-card {
-  border-radius: 10px;
   background: #fff;
-  padding: 20px;
+  border-radius: 10px;
+  padding: 15px 20px;
   max-width: 320px;
   width: 100%;
   text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+.item-image {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 6px;
+}
 
-.review-card {
-  width: 90%;
-  max-width: 500px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 0;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.2);
-  max-height: 80vh;
+.item-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 3px 0;
+}
+
+.item-price {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 5px;
+}
+
+.form-group {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 4px;
+  text-align: left;
+}
+
+.form-group label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.form-group select {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #d1d5db;
+  font-size: 0.9rem;
+}
+
+.quantity-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 90px;
+  margin-top: 3px;
+}
+
+.quantity-control button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.quantity-control button:hover {
+  background: #4338ca;
+}
+
+.quantity-control span {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.confirm-btn {
+  background: #000;
+  color: #fff;
+  padding: 8px 0;
+  font-weight: 500;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.confirm-btn:disabled {
+  background: #888;
+  cursor: not-allowed;
+}
+.cancel-btn {
+  background: #f3f4f6;
+  color: #111827;
+  padding: 8px 0;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.cancel-btn:hover {
+  background: #e5e7eb;
+}
+
+.review-card {
+  max-width: 400px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.15);
 }
 
 .review-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid #eef2ff;
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
 }
 .review-header h2 {
-  margin: 0;
   font-size: 1.15rem;
-  color: #0f172a;
+  font-weight: 600;
 }
 .close-icon {
-  background: transparent;
+  background: none;
   border: none;
-  font-size: 1.6rem;
-  line-height: 1;
+  font-size: 1.4rem;
+  color: #6b7280;
   cursor: pointer;
-  color: #475569;
 }
 
 .reviews-list {
-  padding: 14px 20px;
-  overflow-y: auto;
-  flex: 1 1 auto;
-}
-
-.review-item {
-  padding: 12px;
-  border-radius: 8px;
-  background: #fbfbff;
-  margin-bottom: 12px;
-  border: 1px solid #eef2ff;
-}
-.review-meta {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+
 }
-.review-user {
-  color: #0f172a;
-  font-weight: 600;
-}
-.review-date {
-  color: #64748b;
-  font-size: 0.85rem;
+.review-item {
+  padding: 8px 10px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  font-size: 0.9rem;
 }
 .stars {
-  color: #f59e0b;
-  margin: 6px 0;
+  color: #fbbf24;
+  margin-top: 2px;
 }
 .review-text {
-  margin: 6px 0 0;
-  color: #334155;
-  font-size: 0.95rem;
-  line-height: 1.35;
+  margin-top: 4px;
+  color: #374151;
 }
 
 .submit-review {
-  padding: 14px 20px;
-  border-top: 1px solid #eef2ff;
-  background: #fff;
-  flex: 0 0 auto;
-}
-.submit-review label {
-  font-weight: 600;
-  display: block;
-  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .submit-review select,
 .submit-review textarea {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #e6e9f2;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  font-size: 0.95rem;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 0.9rem;
+  resize: none;
 }
-.submit-review textarea {
-  min-height: 78px;
-  resize: vertical;
-}
+
 .submit-actions {
   display: flex;
   gap: 10px;
-  margin-top: 8px;
 }
-.submit-actions .confirm-btn {
-  flex: 1 1 auto;
-  background-color: #1a1f71;
-  color: #fff;
-  border-radius: 8px;
-  padding: 10px 12px;
-  border: none;
-  cursor: pointer;
-}
+.submit-actions .confirm-btn,
 .submit-actions .cancel-btn {
-  flex: 0 0 auto;
-  background: #f3f4f6;
-  color: #111827;
-  border-radius: 8px;
-  padding: 10px 12px;
-  border: none;
-  cursor: pointer;
+  flex: 1;
+  padding: 6px 0;
+  font-size: 0.95rem;
 }
-
-.reviews-list::-webkit-scrollbar {
-  width: 8px;
-}
-.reviews-list::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.12);
-  border-radius: 999px;
-}
-
-@media (max-width: 600px) {
-  .review-card {
-   max-width: 96%;
-   max-height: 92vh;
-}
-  .review-header {
-   padding: 12px;
-}
-  .reviews-list {
-    padding: 12px;
-}
-  .submit-review {
-    padding: 12px;
-}
-}
-
-.item-image {
-   width: 80%;
-   height: 170px;
-   object-fit: contain;
-   margin: 0 auto;
- }
-.confirm-btn {
-   padding: 8px 14px;
-   border-radius: 22px;
-   width: 100%;
-   font-weight: 500;
-   cursor: pointer;
-}
-.confirm-btn {
-   background: #000;
-   color: #fff;
-}
-.confirm-btn:disabled {
-   background: #888;
-   cursor: not-allowed;
-}
-.cancel-btn {
-   background: #eee;
-   color: #444;
-}
-
 
 </style>

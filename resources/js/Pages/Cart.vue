@@ -60,31 +60,40 @@ export default {
 
   },
   methods: {
-    saveCart() {
-      localStorage.setItem("cart", JSON.stringify(this.cartItems));
-      window.dispatchEvent(new Event("cart-updated"));
-    },
-    removeFromCart(index) {
-      this.cartItems.splice(index, 1);
-      this.saveCart();
-    },
-    goToCheckout() {
-      this.$router.push("/checkout");
-    },
-    goToViewCart() {
-      this.$router.push("/viewcart");
-    },
-    increaseQuantity(index) {
-      this.cartItems[index].quantity++;
-      this.saveCart();
-    },
-    decreaseQuantity(index) {
-      if (this.cartItems[index].quantity > 1) {
-        this.cartItems[index].quantity--;
-        this.saveCart();
-      }
-    },
+  saveCart() {
+    localStorage.setItem("cart", JSON.stringify(this.cartItems));
+    window.dispatchEvent(new Event("cart-updated"));
   },
+  removeFromCart(index) {
+    this.cartItems.splice(index, 1);
+    this.saveCart();
+  },
+  goToCheckout() {
+    const userToken = localStorage.getItem("auth_token");
+    if (!userToken) {
+      alert("Please login to proceed to checkout.");
+      this.$router.push("/login");
+      return;
+    }
+    this.$router.push("/checkout");
+  },
+  goToViewCart() {
+    this.$router.push("/viewcart");
+  },
+  increaseQuantity(index) {
+    this.cartItems[index].quantity++;
+    this.saveCart();
+  },
+  decreaseQuantity(index) {
+    if (this.cartItems[index].quantity > 1) {
+      this.cartItems[index].quantity--;
+      this.saveCart();
+    }
+  },
+},
+
+
+
 };
 </script>
 

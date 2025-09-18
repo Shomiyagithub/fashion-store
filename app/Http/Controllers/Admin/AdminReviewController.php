@@ -8,12 +8,17 @@ use App\Models\Review;
 
 class AdminReviewController extends Controller
 {
-   public function index()
+ public function index()
 {
-    $reviews = Review::with(['user', 'reviewable'])->orderBy('created_at', 'desc')->get()->map(fn($r) => [
+    $reviews = Review::with(['user', 'reviewable'])
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(fn($r) => [
             'id' => $r->id,
-            'customer_name' => $r->user->name,
-            'product_name' => $r->reviewable->name ?? 'Unknown',
+            'customer_name' => $r->user->name ?? 'Unknown',
+            'product_name' => $r->reviewable?->name
+                ?? $r->reviewable?->title
+                ?? class_basename($r->reviewable_type) . ' #' . $r->reviewable_id,
             'rating' => $r->rating,
             'comment' => $r->comment,
             'status' => $r->status,

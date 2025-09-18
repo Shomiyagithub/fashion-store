@@ -1,22 +1,23 @@
 <template>
-  <div class="new-arrivals-page">
-   <section class="newarrivals">
-  <h2 class="section-title">{{ $t("New Arrivals") }}</h2>
- <div class="Newarrivals-grid">
-  <div class="Newarrival-card" v-for="newarrival in paginatedNewarrivals" :key="newarrival.id">
-  <img v-if="newarrival.image_url" :src="newarrival.image_url" :alt="newarrival.name" class="newarrival-image" />
-  <h3>{{ newarrival.name }}</h3>
-  <p class="price">Rs {{ newarrival.price }}</p>
-  <button @click="addToCart(newarrival)">{{ $t("Add to Cart") }}</button>
-</div>
-</div>
+  <div class="newarrivals-page">
+    <section class="newarrivals">
+      <h2 class="section-title">New Arrivals</h2>
+      <div class="product-grid">
+        <div class="product-card" v-for="item in paginatedArrivals" :key="item.id">
+          <img :src="item.image_url" :alt="item.name" class="product-image" />
+          <h3>{{ item.name }}</h3>
+          <p class="price">Rs {{ item.price }}</p>
 
-
+          <div class="button-group">
+            <button @click="addToCart(item)">Add to Cart</button>
+          </div>
+        </div>
+      </div>
 
       <div class="d-flex justify-content-center mt-4">
         <b-pagination
           v-model="currentPage"
-          :total-rows="filteredNewarrivals.length"
+          :total-rows="newArrivals.length"
           :per-page="perPage"
           first-text="«"
           prev-text="‹"
@@ -27,15 +28,9 @@
       </div>
     </section>
 
-    <div
-      class="popup-overlay"
-      v-if="showCartModal"
-      @click.self="closeCartModal">
+    <div class="popup-overlay" v-if="showCartModal" @click.self="closeCartModal">
       <div class="popup-card">
-        <img
-          :src="modalItem.image"
-          :alt="modalItem.name"
-          class="item-image"/>
+        <img :src="modalItem.image_url" :alt="modalItem.name" class="item-image" />
         <h2 class="item-name">{{ modalItem.name }}</h2>
         <p class="item-price">Rs {{ modalItem.price.toFixed(2) }}</p>
 
@@ -59,73 +54,52 @@
           </div>
         </div>
 
-        <button
-          class="confirm-btn"
-          @click="confirmAddToCart"
-          :disabled="!selectedSize">
+        <button class="confirm-btn" @click="confirmAddToCart" :disabled="!selectedSize">
           Confirm Add to Cart
         </button>
         <button class="cancel-btn" @click="closeCartModal">Cancel</button>
       </div>
     </div>
+
   </div>
 </template>
 
 <script>
 import { BPagination } from "bootstrap-vue-next";
-
-import aImage from "@/assets/a.png";
-import a2Image from "@/assets/a2.png";
-import a3Image from "@/assets/a3.png";
-import a4Image from "@/assets/a4.png";
-import s4Image from "@/assets/s4.png";
-import p3Image from "@/assets/p3.png";
-
-
+import axios from "axios";
 
 export default {
-  name: "NewarrivalPage",
-  components: {
-    BPagination,
-  },
+  name: "NewArrivalsPage",
+  components: { BPagination },
   data() {
     return {
-      selectedCategory: "",
+      newArrivals: [],
       currentPage: 1,
-      perPage: 7,
+      perPage: 6,
       selectedSize: "",
       quantity: 1,
       showCartModal: false,
       modalItem: null,
-      newarrivals: [],
-
     };
   },
   computed: {
-    filteredNewarrivals() {
-      if (!this.selectedCategory) return this.newarrivals;
-      return this.newarrivals.filter(
-        (item) => item.name === this.selectedCategory
-      );
+    paginatedArrivals() {
+      const start = (this.currentPage - 1) * this.perPage;
+      return this.newArrivals.slice(start, start + this.perPage);
     },
-
-  paginatedNewarrivals() {
-  const start = (this.currentPage - 1) * this.perPage;
-  return this.filteredNewarrivals.slice(start, start + this.perPage);
-}
-
   },
   methods: {
     async fetchNewArrivals() {
-  try {
-    const res = await axios.get("/api/newarrivals");
-    this.newarrivals = res.data;
-  } catch (err) {
-    console.error("Error fetching new arrivals:", err);
-  }
-},
+      try {
+        const res = await axios.get("/api/newarrivals");
+        this.newArrivals = res.data;
+      } catch (err) {
+        console.error("Failed to fetch new arrivals:", err);
+      }
+    },
+
     addToCart(item) {
-      this.modalItem = item;
+      this.modalItem = { ...item, price: Number(item.price) };
       this.quantity = 1;
       this.selectedSize = "";
       this.showCartModal = true;
@@ -139,49 +113,32 @@ export default {
     decreaseQuantity() {
       if (this.quantity > 1) this.quantity--;
     },
-   confirmAddToCart() {
-  let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-  const existingIndex = cart.findIndex(
-    (categoryid) =>
-      categoryid.id === this.modalItem.id &&
-      categoryid.selectedSize === this.selectedSize
-  );
-
-  if (existingIndex !== -1) {
-    cart[existingIndex].quantity += this.quantity;
-  } else {
-    cart.push({
-      ...this.modalItem,
-      selectedSize: this.selectedSize,
-      quantity: this.quantity,
-    });
-  }
-
-  localStorage.setItem("cart", JSON.stringify(cart));
-
-
-  window.dispatchEvent(new Event("cart-updated"));
-
-  this.showCartModal = false;
-},
-
-    toggleWishlist(dress) {
-      dress.wished = !dress.wished;
-      console.log(`Toggled wishlist for ${dress.name}: ${dress.wished}`);
+    confirmAddToCart() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existingIndex = cart.findIndex(
+        (c) => c.id === this.modalItem.id && c.selectedSize === this.selectedSize
+      );
+      if (existingIndex !== -1) {
+        cart[existingIndex].quantity += this.quantity;
+      } else {
+        cart.push({
+          ...this.modalItem,
+          selectedSize: this.selectedSize,
+          quantity: this.quantity,
+        });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("cart-updated"));
+      this.showCartModal = false;
     },
   },
-
-     mounted() {
+  mounted() {
     this.fetchNewArrivals();
   },
-
 };
 </script>
 
 <style scoped>
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css');
-
 .newarrivals {
   padding: 40px 20px;
   max-width: 1200px;
@@ -189,228 +146,192 @@ export default {
   text-align: center;
 }
 
-.section-title {
-  font-size: 1.7rem !important;
-  font-weight: 200 !important;
-  font-style: normal !important;
-  color: black !important;
-  font-family: 'Poppins', sans-serif !important;
-  margin-bottom: -20px;
-  margin-right: 950px;
-  margin-top: 75px;
-}
-
-.Newarrivals-grid {
+.product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 20px;
 }
 
-.Newarrival-card {
+.product-card {
   text-align: center;
   margin-top: 40px;
 }
-
-.Newarrival-card img {
-  width: 100%;
-  height: 250px;
-  object-fit: cover;
-  border-radius: 6px;
+.section-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: black;
+  margin: 24px 0 18px;
+  text-align: center;
+  margin-bottom: -20px;
+  margin-right: 990px;
+  margin-top: 75px;
 
 }
+.product-card img {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 6px;
+}
 
-.Newarrival-card h3 {
+.product-card h3 {
   font-size: 1rem;
-  font-weight: 200;
-  margin: 10px 0 5px;
-  color: black;
+  font-weight: 500;
+  margin: 10px 0 6px;
+  color: #111;
   font-family: 'Poppins', sans-serif;
-  font-style: normal;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  height: auto;
 }
 
-.Newarrival-card .price {
+.product-card .price {
   font-size: 1rem;
-  font-weight: 380;
-  color: black;
-  margin-bottom: 10px;
-  margin-top: 4px;
-  margin-top: -4px
+  font-weight: 600;
+  color: #111;
+  margin: 4px 0 8px;
 }
 
-.Newarrival-card button {
-  background: none;
-  border: none;
-  color: #100f0f;
-  font-size: 1rem;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 0;
-  margin-top: -10px;
-}
-
-.Newarrival-card button:hover {
-  color: #7e7b7b;
-  text-decoration: none;
-}
-
-.Newarrival-card h3 {
-  font-size: 0.9rem;
-  -webkit-line-clamp: 2;
-  line-height: 1.2rem;
-  height: 2.5rem;
-}
-
-@media (max-width: 480px) {
-  .Newarrivals {
-    padding: 20px 10px;
-  }
-
-  .Newarrival-card img {
-    height: auto;
-  }
-
-  .Newarrival-card button {
-    font-size: 0.85rem;
-  }
-}
 .popup-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0,0,0,0.55);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  padding: 15px;
+  z-index: 9999;
 }
+
 .popup-card {
+  background: #fff;
   border-radius: 10px;
-  background-color: #fff;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  padding: 15px 20px;
+  max-width: 320px;
+  width: 100%;
   text-align: center;
-  position: relative;
-  margin: 0 auto;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 80px;
-  height: 490px;
-  width: 300px;
+  gap: 10px;
 }
 
-
 .item-image {
-  width: 180%;
-  max-width: 180px;
-  height: 170px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
-  border-radius: 8px;
-  margin: 0 auto 4px auto;
+  margin: 0 auto;
+  border-radius: 6px;
 }
 
 .item-name {
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: #222;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: -10px;
+  color: #111827;
+  margin: 3px 0;
 }
 
 .item-price {
-  font-weight: 400;
-  color: black;
-  margin-top: -10px;
-}
-.form-group label {
-  font-weight: 600;
-  font-size: 0.8rem;
-  margin-bottom: 4px;
-  color: #333;
-  display: block;
-  text-align: center;
-  letter-spacing: 0.02em;
-  margin-top: 2px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 5px;
 }
 
-select {
-  width: 100%;
-  padding: 4px 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 0.85rem;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.form-group label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.form-group select {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #d1d5db;
+  font-size: 0.9rem;
 }
 
 .quantity-control {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  margin: 0 auto 6px auto;
-  width: fit-content;
-  margin-bottom: 10px;
-}
-.quantity-control button {
-  width: 22px;
-  height: 22px;
-  font-size: 1.2rem;
-  border: none;
-  background: #eee;
-  border-radius: 6px;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0;
-  transition: background-color 0.2s ease;
+  width: 90px;
+  margin-top: 3px;
 }
 
+.quantity-control button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
 .quantity-control button:hover {
-  background-color: #ccc;
+  background: #4338ca;
 }
 
 .quantity-control span {
-  min-width: 20px;
-  font-weight: 600;
-  font-size: 1rem;
-  text-align: center;
-}
-
-.confirm-btn,
-.cancel-btn {
-  padding: 8px 14px;
-  font-size: 0.9rem;
-  border-radius: 22px;
-  margin-top: 4px;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .confirm-btn {
-  background-color: #000;
+  background: #000;
   color: #fff;
-  margin-bottom: 5px;
-  margin-top: 2px;
+  padding: 8px 0;
+  font-weight: 500;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
 }
-
 .confirm-btn:disabled {
-  background-color: #888;
+  background: #888;
   cursor: not-allowed;
 }
-
 .cancel-btn {
-  background-color: #eee;
-  color: #555;
+  background: #f3f4f6;
+  color: #111827;
+  padding: 8px 0;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
 }
-
 .cancel-btn:hover {
-  background-color: #ddd;
+  background: #e5e7eb;
 }
 
-
+.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.button-group button {
+  background: none;
+  border: none;
+  color: #0f172a;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.button-group button:hover {
+  color: #4b5563;
+  text-decoration: none;
+}
 </style>

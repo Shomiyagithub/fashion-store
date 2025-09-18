@@ -10,20 +10,24 @@ use Spatie\Permission\Models\Role;
 
 class AdminUserController extends Controller
 {
+
     public function index()
     {
         $admins = User::role(['admin', 'super admin'])->with('roles')->get();
-
         return response()->json($admins);
     }
 
-   public function store(Request $request)
+  // app/Http/Controllers/Admin/AdminUserController.php
+
+public function store(Request $request)
 {
     $validated = $request->validate([
         'name'     => 'required|string|max:255',
-        'email'    => 'required|email|unique:users',
+        'email'    => 'required|email|unique:users,email',
         'password' => 'required|string|min:6',
-        'role'     => 'required|in:admin,super admin',
+        // Update validation to accept an array of roles.
+        'roles'    => 'required|array',
+        'roles.*'  => 'required|string|in:admin,super admin', // Validates each item in the array
     ]);
 
     $user = User::create([
@@ -32,23 +36,20 @@ class AdminUserController extends Controller
         'password' => Hash::make($validated['password']),
     ]);
 
-    $user->assignRole($validated['role']);
 
-    $user->load('roles');
+    $user->assignRole($validated['roles']);
 
     return response()->json([
         'message' => 'Admin created successfully',
-        'user'    => $user,
-        'roles'   => $user->getRoleNames(),
+        'user'    => $user->load('roles'),
     ], 201);
 }
-
     public function destroy($id)
     {
         $user = User::findOrFail($id);
 
         if ($user->hasRole('customer')) {
-            return response()->json(['error' => 'Cannot delete customer from here'], 403);
+            return response()->json(['error' => 'Cannot delete customer'], 403);
         }
 
         $user->delete();

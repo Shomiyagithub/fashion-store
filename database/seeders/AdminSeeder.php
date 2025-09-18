@@ -13,6 +13,7 @@ class AdminSeeder extends Seeder
     {
         // 1. Create Roles
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'sanctum']);
+        $superadminRole = Role::firstOrCreate(['name' => 'super admin', 'guard_name' => 'sanctum']);
         $customerRole = Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'sanctum']);
 
         // 2. Create Permissions (if they don't exist)
@@ -39,7 +40,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Admin',
                 'password' => Hash::make('password123'),
-                
+
             ]
         );
 

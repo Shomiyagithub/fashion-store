@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="customers-page">
     <h2>Customers</h2>
     <table>
       <thead>
@@ -136,7 +136,6 @@ const updateCustomer = async () => {
   }
 }
 
-
 const confirmDelete = async (id) => {
   if (!confirm('Are you sure you want to delete this customer?')) return
   try {
@@ -151,90 +150,173 @@ onMounted(fetchCustomers)
 
 
 <style scoped>
+.customers-page {
+  padding: 20px;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+
 table {
   width: 100%;
   border-collapse: collapse;
-}
-th, td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: center;
-}
-th {
-  background: #4c5254;
-  color: white;
-}
-.edit-btn {
-  background-color: #4caf50;
-  color: white;
-  margin-right: 5px;
-  padding: 4px 8px;
-  border: none;
-  cursor: pointer;
-}
-.delete-btn {
-  background-color: #f44336;
-  color: white;
-  padding: 4px 8px;
-  border: none;
-  cursor: pointer;
+  margin-top: 15px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
 }
 
+th, td {
+  padding: 12px 15px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+tr, th {
+  font-size: 0.85rem;
+
+
+}
+
+th {
+  background: #4f544c;
+  color: white;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.2px;
+
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+tbody tr:hover {
+  background-color: #f1f1f1;
+  transition: 0.3s;
+}
+
+img {
+  border-radius: 50%;
+  object-fit: cover;
+  width: 50px;
+  height: 50px;
+  border: 2px solid #ddd;
+}
+
+.edit-btn,
+.delete-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  gap: 10px
+}
+
+.edit-btn {
+  background-color: #4caf50;
+  color: #fff;
+  margin-right: 6px;
+}
+
+.edit-btn:hover {
+  background-color: #45a049;
+}
+
+.delete-btn {
+  background-color: #f44336;
+  color: #fff;
+}
+
+.delete-btn:hover {
+  background-color: #e53935;
+}
 
 .modal {
   position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(0,0,0,0.4);
-  display: flex; justify-content: center; align-items: center;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   z-index: 1000;
 }
+
 .modal-content {
   background: #fff;
-  padding: 20px 30px;
+  padding: 15px 20px;
   border-radius: 10px;
-  width: 400px;
+  width: 350px;
   max-width: 90%;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
 }
+
+
 .edit-form .form-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
 }
+
+
 .edit-form .form-group label {
-  font-weight: 500;
-  margin-bottom: 5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
 }
-.edit-form .form-group input,.edit-form .form-group select {
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
+
+.edit-form .form-group input,
+.edit-form .form-group select {
+  padding: 6px 8px;
+  font-size: 0.85rem;
 }
+
+.edit-form .form-group input:focus,
+.edit-form .form-group select:focus {
+  border-color: #4c5254;
+  outline: none;
+}
+
 .form-actions {
   display: flex;
   justify-content: space-between;
-  margin-top: 15px;
+  margin-top: 12px;
 }
+
 .btn.save-btn {
   background-color: #4caf50;
-  color: #fff;
-  padding: 8px 16px;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
 }
-.btn.save-btn:hover {
-  background-color: #45a049;
-}
+
 .btn.cancel-btn {
   background-color: #f44336;
-  color: #fff;
-  padding: 8px 16px;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
 }
-.btn.cancel-btn:hover {
-  background-color: #e53935;
+
+
+.btn {
+  padding: 6px 10px;
+  font-size: 0.85rem;
 }
+
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
 </style>

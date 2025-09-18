@@ -40,10 +40,9 @@ class AuthController extends Controller
             'user' => $user->load('customer'),
             'roles' => $user->getRoleNames(),
             'token' => $token,
-            'redirect' => '/',
+            'redirect' => 'login',
         ]);
     }
-
 
     public function login(Request $request)
     {
@@ -74,6 +73,7 @@ class AuthController extends Controller
 ]);
 
     }
+
 
     public function logout(Request $request)
     {
