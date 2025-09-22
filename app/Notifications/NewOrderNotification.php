@@ -4,12 +4,13 @@ namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Notifications\Messages\BroadcastMessage;
 
 class NewOrderNotification extends Notification
 {
     use Queueable;
 
-    protected $order;
+    public $order;
 
     public function __construct($order)
     {
@@ -18,16 +19,24 @@ class NewOrderNotification extends Notification
 
     public function via($notifiable)
     {
-        return ['database'];
+        return ['database', 'broadcast'];
     }
 
     public function toDatabase($notifiable)
     {
         return [
             'order_id' => $this->order->id,
-            'customer_name' => $this->order->name,
-            'amount' => $this->order->total,
-            'message' => 'has placed an order'
+            'name' => $this->order->name,
+            'total' => $this->order->total,
         ];
+    }
+
+    public function toBroadcast($notifiable)
+    {
+        return new BroadcastMessage([
+            'order_id' => $this->order->id,
+            'name' => $this->order->name,
+            'total' => $this->order->total,
+        ]);
     }
 }

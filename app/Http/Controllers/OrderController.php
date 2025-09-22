@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
-use Illuminate\Support\Facades\Notification;
-use App\Notifications\NewOrderNotification;
 use App\Models\User;
+use App\Notifications\NewOrderNotification;
+use Illuminate\Support\Facades\Notification;
 
 class OrderController extends Controller
 {
@@ -52,18 +52,13 @@ class OrderController extends Controller
             ]);
         }
 
+        // Notify all admins (database + broadcast)
         $admins = User::role(['admin', 'super admin'])->get();
-         foreach ($admins as $admin) {
-          try {
-              $admin->notify(new NewOrderNotification($order));
-    }     catch (\Exception $e) {
-              \Log::error("Notification failed: " . $e->getMessage());
-    }
-}
+        Notification::send($admins, new NewOrderNotification($order));
 
         return response()->json([
             'message' => 'Order placed successfully!',
-            'order_id' => $order->id
+            'order_id' => $order->id,
         ]);
     }
 }

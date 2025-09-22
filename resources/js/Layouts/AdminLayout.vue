@@ -125,23 +125,21 @@
                 unreadCount
               }}</span>
             </div>
-            <div v-if="showNotifications" class="notif-menu">
-              <p v-if="notifications.length === 0">
-                No notifications
-                    </p>
-              <ul v-else>
-                <li
-                  v-for="notif in notifications"
-                  :key="notif.id"
-                  @click="markAndRedirect(notif)"
-                  :class="{ unread: !notif.read_at }"
-                >
+<div v-if="showNotifications" class="notif-menu">
+  <p v-if="notifications.length === 0">No notifications</p>
+  <ul v-else>
+    <li
+  v-for="notif in notifications"
+  :key="notif.id"
+  @click="markAndRedirect(notif)"
+  :class="{ unread: !notif.read_at }"
+>
+  <span>A new order has been placed by {{ notif.data.name }}</span>
+  <small>Total: {{ notif.data.total }} - #{{ notif.data.order_id }}</small>
+</li>
 
-                  <span> {{ notif.data.customer_name }} {{ notif.data.message }}</span>
-                  <small> {{ notif.data.amount }} - #{{ notif.data.order_id }} </small>
-                </li>
-              </ul>
-            </div>
+  </ul>
+</div>
           </div>
 
           <div class="profile-dropdown" ref="profileRef">
@@ -220,11 +218,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, onMounted, onBeforeUnmount, watch } from "vue";
 import axios from "axios";
 import profileImage from "@/assets/profile.png";
-
 import { useRouter } from "vue-router";
+import echo from "@/echo";
+
 const routerInstance = useRouter();
 
 const totalDresses = ref(0);
@@ -233,66 +232,53 @@ const totalShoes = ref(0);
 const totalBags = ref(0);
 const totalOrders = ref(0);
 const totalCustomers = ref(0);
+
+// Notifications
 const notifications = ref([]);
 const unreadCount = ref(0);
 const showNotifications = ref(false);
 
-const admin = ref({ name: "", avatar: "" });
+const admin = ref({ name: "", avatar: "", id: null });
 const showProfileMenu = ref(false);
+
 const profileRef = ref(null);
 const notifRef = ref(null);
 const sidebarOpen = ref(false);
 const rolesMenuOpen = ref(false);
 const productsMenuOpen = ref(false);
 
-const toggleProductsMenu = () =>
-  (productsMenuOpen.value = !productsMenuOpen.value);
+const toggleProductsMenu = () => (productsMenuOpen.value = !productsMenuOpen.value);
 const toggleRolesMenu = () => (rolesMenuOpen.value = !rolesMenuOpen.value);
-const toggleProfileMenu = () =>
-  (showProfileMenu.value = !showProfileMenu.value);
+const toggleProfileMenu = () => (showProfileMenu.value = !showProfileMenu.value);
 const closeProfileMenu = () => (showProfileMenu.value = false);
-const toggleNotifications = () =>
-  (showNotifications.value = !showNotifications.value);
+const toggleNotifications = () => (showNotifications.value = !showNotifications.value);
 
 const handleClickOutside = (event) => {
-  if (profileRef.value && !profileRef.value.contains(event.target))
-    closeProfileMenu();
-  if (notifRef.value && !notifRef.value.contains(event.target))
-    showNotifications.value = false;
+  if (profileRef.value && !profileRef.value.contains(event.target)) closeProfileMenu();
+  if (notifRef.value && !notifRef.value.contains(event.target)) showNotifications.value = false;
 };
+document.addEventListener("click", handleClickOutside);
 
 const token = localStorage.getItem("auth_token");
 
 const fetchNotifications = async () => {
   try {
-    const res = await axios.get("/api/admin/notifications", {
+    const res = await axios.get("http://127.0.0.1:8000/api/admin/notifications", {
       headers: { Authorization: `Bearer ${token}` },
     });
-    notifications.value = res.data;
-    unreadCount.value = res.data.filter((n) => !n.read_at).length;
+    notifications.value = res.data.notifications || [];
+    unreadCount.value = notifications.value.filter((n) => !n.read_at).length;
   } catch (err) {
     console.error("Error fetching notifications:", err);
   }
 };
 
-let notificationInterval = null;
-onMounted(() => {
-  fetchNotifications();
-  notificationInterval = setInterval(fetchNotifications, 10000);
-});
-
-onBeforeUnmount(() => {
-  clearInterval(notificationInterval);
-});
-
 const markAsRead = async (id) => {
   try {
     await axios.put(
-      `/api/admin/notifications/${id}/read`,
+      `http://127.0.0.1:8000/api/admin/notifications/${id}/read`,
       {},
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
+      { headers: { Authorization: `Bearer ${token}` } }
     );
     fetchNotifications();
   } catch (err) {
@@ -304,44 +290,34 @@ const markAndRedirect = async (notif) => {
   await markAsRead(notif.id);
   showNotifications.value = false;
 
-  if (routerInstance.currentRoute.value.path !== '/admin/orders') {
+  if (routerInstance.currentRoute.value.path !== "/admin/orders") {
     await routerInstance.push("/admin/orders");
   }
 
   setTimeout(() => {
     window.dispatchEvent(
-      new CustomEvent('show-order-details', {
-        detail: { orderId: notif.data.order_id }
-      })
+      new CustomEvent("show-order-details", { detail: { orderId: notif.data.order_id } })
     );
   }, 100);
 };
 
 const fetchTotals = async () => {
   try {
-    const dressesRes = await axios.get("/api/admin/dresses", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const headers = { Authorization: `Bearer ${token}` };
+    const [dressesRes, accessoriesRes, bagsRes, shoesRes, customersRes, ordersRes] = await Promise.all([
+      axios.get("http://127.0.0.1:8000/api/admin/dresses", { headers }),
+      axios.get("http://127.0.0.1:8000/api/admin/accessories", { headers }),
+      axios.get("http://127.0.0.1:8000/api/admin/bags", { headers }),
+      axios.get("http://127.0.0.1:8000/api/admin/shoes", { headers }),
+      axios.get("http://127.0.0.1:8000/api/admin/customers", { headers }),
+      axios.get("http://127.0.0.1:8000/api/admin/orders", { headers }),
+    ]);
+
     totalDresses.value = dressesRes.data.length;
-    const accessoriesRes = await axios.get("/api/admin/accessories", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
     totalAccessories.value = accessoriesRes.data.length;
-    const bagsRes = await axios.get("/api/admin/bags", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
     totalBags.value = bagsRes.data.length;
-    const shoesRes = await axios.get("/api/admin/shoes", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
     totalShoes.value = shoesRes.data.length;
-    const customersRes = await axios.get("/api/admin/customers", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
     totalCustomers.value = customersRes.data.length;
-    const ordersRes = await axios.get("/api/admin/orders", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
     totalOrders.value = ordersRes.data.length;
   } catch (err) {
     console.error(err);
@@ -354,7 +330,7 @@ const updateCustomersCount = () => fetchTotals();
 const fetchAdminProfile = async () => {
   if (!token) return routerInstance.push("/login");
   try {
-    const res = await axios.get("/api/admin/profile", {
+    const res = await axios.get("http://127.0.0.1:8000/api/admin/profile", {
       headers: { Authorization: `Bearer ${token}` },
     });
     admin.value = res.data.admin || res.data;
@@ -371,17 +347,31 @@ const logout = () => {
   routerInstance.push("/login");
 };
 
+watch(
+  () => admin.value.id,
+  (id) => {
+    if (!id) return;
+
+    echo.private(`App.Models.User.${id}`)
+      .notification((notification) => {
+        fetchNotifications(); 
+      });
+  }
+);
+
+
 onMounted(() => {
-  fetchTotals();
   fetchAdminProfile();
   fetchNotifications();
-  document.addEventListener("click", handleClickOutside);
+  fetchTotals();
 });
 
-onBeforeUnmount(() =>
-  document.removeEventListener("click", handleClickOutside)
-);
+onBeforeUnmount(() => {
+  if (admin.value.id) echo.leave(`App.Models.User.${admin.value.id}`);
+  document.removeEventListener("click", handleClickOutside);
+});
 </script>
+
 
 <style scoped>
 .admin-layout {
@@ -767,29 +757,64 @@ onBeforeUnmount(() =>
   margin-top: 2px;
 }
 
-@media (max-width: 1024px) {
+/*Responsive */
+.sidebar {
+  width: 220px;
+  background: #1f2937;
+  color: white;
+  padding: 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+  z-index: 2000;
+}
+.sidebar .close-btn {
+  display: none;
+}
+.content {
+  margin-left: 220px;
+  flex: 1;
+  padding-top: 70px;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 1500;
+}
+
+.hamburger {
+  display: none;
+}
+
+@media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);
+    width: 200px;
   }
   .sidebar.open {
     transform: translateX(0);
   }
+  .sidebar .close-btn {
+    display: inline-flex;
+  }
   .content {
     margin-left: 0;
   }
-  .hamburger {
-    display: inline-block;
-  }
-  .close-btn {
-    display: inline-block;
-  }
-}
-@media (max-width: 768px) {
-  .dashboard-cards {
-    flex-direction: column;
-  }
   .navbar {
-    justify-content: space-between;
+    left: 0;
+  }
+  .hamburger {
+    display: inline-flex;
   }
 }
+
+
 </style>
