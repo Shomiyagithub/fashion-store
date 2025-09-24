@@ -25,4 +25,14 @@ class NotificationController extends Controller
             'message' => 'Notification marked as read'
         ]);
     }
+
+    public function clearAll()
+    {
+        Auth::user()->notifications()->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'All notifications cleared'
+        ]);
+    }
 }

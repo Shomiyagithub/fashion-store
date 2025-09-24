@@ -39,7 +39,7 @@
 <script>
 import profileImage from "@/assets/profile.png";
 import axios from "axios";
-
+import { useToast } from "vue-toastification"; 
 export default {
   data() {
     return {
@@ -58,12 +58,13 @@ export default {
         this.previewPic = URL.createObjectURL(file);
       }
     },
+
     async fetchProfile() {
       try {
         const token = localStorage.getItem("auth_token");
         const res = await axios.get("/api/admin/profile", {
           headers: { Authorization: `Bearer ${token}` },
-         });
+        });
         this.admin = res.data.admin;
         this.form.name = this.admin.name;
         this.form.email = this.admin.email;
@@ -75,32 +76,34 @@ export default {
 
     async updateProfile() {
       this.errors = [];
+      const toast = useToast();
       try {
-      const formData = new FormData();
-  formData.append("_method", "PUT");
-  formData.append("name", this.form.name);
-  formData.append("email", this.form.email);
-  if (this.form.profile_pic) {
-    formData.append("profile_pic", this.form.profile_pic);
-  }
+        const formData = new FormData();
+        formData.append("_method", "PUT");
+        formData.append("name", this.form.name);
+        formData.append("email", this.form.email);
+        if (this.form.profile_pic) {
+          formData.append("profile_pic", this.form.profile_pic);
+        }
 
-         const token = localStorage.getItem("auth_token");
- const res = await axios.post("/api/admin/profile", formData, {
-  headers: {
-    "Content-Type": "multipart/form-data",
-    Authorization: `Bearer ${token}`,
-  },
-});
+        const token = localStorage.getItem("auth_token");
+        const res = await axios.post("/api/admin/profile", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         this.admin = res.data.admin;
         this.previewPic = null;
-        alert(res.data.message || "Admin Profile Updated Successfully!");
+
+        toast.success(res.data.message || "Admin Profile Updated Successfully!");
       } catch (error) {
         if (error.response && error.response.status === 422) {
           this.errors = Object.values(error.response.data.errors).flat();
         } else {
           console.error(error);
-          alert("Failed to update admin profile");
+          toast.error("Failed to update admin profile");
         }
       }
     },
@@ -110,6 +113,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .profile-page {
@@ -187,7 +191,9 @@ export default {
   color: #374151;
 }
 
-input[type="text"],input[type="email"],input[type="file"] {
+input[type="text"],
+input[type="email"],
+input[type="file"] {
   width: 100%;
   padding: 10px 12px;
   border-radius: 6px;
@@ -197,7 +203,9 @@ input[type="text"],input[type="email"],input[type="file"] {
   transition: all 0.2s ease;
 }
 
-input[type="text"]:focus,input[type="email"]:focus,input[type="file"]:focus {
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="file"]:focus {
   border-color: #4f46e5;
   box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
 }
@@ -225,14 +233,39 @@ input[type="text"]:focus,input[type="email"]:focus,input[type="file"]:focus {
   margin-top: 4px;
 }
 
-@media (max-width: 900px) {
-  .profile-container {
-    flex-direction: column;
-    align-items: center;
+@media (max-width: 480px) {
+  .profile-page {
+    padding: 20px 15px;
   }
 
-  .profile-right {
-    width: 100%;
+  .profile-left .profile-pic {
+    width: 100px;
+    height: 100px;
+  }
+
+  .profile-left h2 {
+    font-size: 20px;
+  }
+
+  .profile-left p {
+    font-size: 14px;
+  }
+
+  .profile-right h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="file"] {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .btn.save-btn {
+    padding: 10px 16px;
   }
 }
+
 </style>

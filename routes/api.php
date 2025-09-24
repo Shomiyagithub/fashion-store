@@ -37,7 +37,7 @@ Route::get('/newarrivals', [NewArrivalController::class, 'index']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Order placing (public checkout)
+// Order placing
 Route::post('/checkout', [OrderController::class, 'placeOrder']);
 Route::post('/orders', [OrderController::class, 'placeOrder']);
 
@@ -45,7 +45,6 @@ Route::post('/orders', [OrderController::class, 'placeOrder']);
 Route::post('/newsletter', [NewsletterController::class, 'subscribe']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Corrected: Move Broadcast routes inside the middleware group
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'show']);
@@ -54,15 +53,15 @@ Route::middleware('auth:sanctum')->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Roles & Permissions (only for admins but left here for now)
+    // Roles & Permissions
     Route::apiResource('roles', RoleController::class);
     Route::apiResource('permissions', PermissionController::class);
 
-    // Orders unread status (for admins)
+    // Orders unread
     Route::get('/admin/orders/unread', [AdminOrderController::class, 'unreadOrders']);
     Route::post('/admin/orders/{id}/mark-viewed', [AdminOrderController::class, 'markAsViewed']);
 
-    // Admin-only newsletter management
+    // newsletter
     Route::get('/admin/newsletter-subscribers', [NewsletterController::class, 'index']);
     Route::delete('/admin/newsletter-subscribers/{id}', [NewsletterController::class, 'destroy']);
 });
@@ -101,4 +100,5 @@ Route::middleware(['auth:sanctum', 'role:admin|super admin'])->prefix('admin')->
     // Notification routes
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::delete('/notifications/clear', [NotificationController::class, 'clearAll']);
 });

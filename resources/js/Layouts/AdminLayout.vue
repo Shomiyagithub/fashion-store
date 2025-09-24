@@ -10,7 +10,6 @@
 
       <ul class="menu">
 
-  <!-- Dashboard -->
   <li>
     <router-link
       to="/admin"
@@ -105,6 +104,12 @@
 
     </aside>
 
+    <div
+      v-if="sidebarOpen"
+      class="sidebar-overlay"
+      @click="sidebarOpen = false">
+    </div>
+
     <div class="content">
       <header class="navbar">
         <button class="hamburger" @click="sidebarOpen = true">
@@ -125,22 +130,27 @@
                 unreadCount
               }}</span>
             </div>
+
 <div v-if="showNotifications" class="notif-menu">
-  <p v-if="notifications.length === 0">No notifications</p>
+  <div class="notif-header">
+    <h4>Notifications</h4>
+    <button @click="clearAllNotifications">Clear All</button>
+  </div>
+
+  <p v-if="notifications.length === 0" class="empty-msg">No notifications</p>
   <ul v-else>
     <li
-  v-for="notif in notifications"
-  :key="notif.id"
-  @click="markAndRedirect(notif)"
-  :class="{ unread: !notif.read_at }"
->
-  <span>A new order has been placed by {{ notif.data.name }}</span>
-  <small>Total: {{ notif.data.total }} - #{{ notif.data.order_id }}</small>
-</li>
-
+      v-for="notif in notifications"
+      :key="notif.id"
+      @click="markAndRedirect(notif)"
+      :class="{ unread: !notif.read_at }"
+    >
+      <span>A new order has been placed by {{ notif.data.name }}</span>
+      <small>Total: {{ notif.data.total }} - #{{ notif.data.order_id }}</small>
+    </li>
   </ul>
 </div>
-          </div>
+</div>
 
           <div class="profile-dropdown" ref="profileRef">
             <img
@@ -253,6 +263,19 @@ const toggleProfileMenu = () => (showProfileMenu.value = !showProfileMenu.value)
 const closeProfileMenu = () => (showProfileMenu.value = false);
 const toggleNotifications = () => (showNotifications.value = !showNotifications.value);
 
+
+const clearAllNotifications = async () => {
+  try {
+    await axios.delete("http://127.0.0.1:8000/api/admin/notifications/clear", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    notifications.value = [];
+    unreadCount.value = 0;
+  } catch (err) {
+    console.error("Error clearing notifications:", err);
+  }
+};
+
 const handleClickOutside = (event) => {
   if (profileRef.value && !profileRef.value.contains(event.target)) closeProfileMenu();
   if (notifRef.value && !notifRef.value.contains(event.target)) showNotifications.value = false;
@@ -354,7 +377,7 @@ watch(
 
     echo.private(`App.Models.User.${id}`)
       .notification((notification) => {
-        fetchNotifications(); 
+        fetchNotifications();
       });
   }
 );
@@ -463,8 +486,6 @@ onBeforeUnmount(() => {
   transition: transform 0.3s;
 }
 
-
-
 .content {
   margin-left: 220px;
   flex: 1;
@@ -487,7 +508,6 @@ onBeforeUnmount(() => {
   padding: 0 20px;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
-
 
 .navbar-right {
   margin-left: auto;
@@ -656,6 +676,49 @@ onBeforeUnmount(() => {
   border-top: 4px solid #ec4899;
 }
 
+@media (max-width: 1024px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr); /* 2 per row */
+    gap: 15px;
+  }
+
+  .card {
+    min-height: 140px;
+    padding: 15px;
+  }
+
+  .card-header h3 {
+    font-size: 14px;
+  }
+
+  .count {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-cards {
+    grid-template-columns: 1fr; 
+    gap: 12px;
+  }
+
+  .card {
+    min-height: 120px;
+    padding: 12px;
+  }
+
+  .count {
+    font-size: 22px;
+  }
+}
+
+
 .submenu a,
 .dropdown-toggle {
   display: flex;
@@ -757,7 +820,45 @@ onBeforeUnmount(() => {
   margin-top: 2px;
 }
 
-/*Responsive */
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee;
+  background: #f9fafb;
+  border-radius: 10px 10px 0 0;
+}
+
+.notif-header h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #1f2937;
+}
+
+.notif-header button {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.notif-header button:hover {
+  background: #dc2626;
+}
+
+.empty-msg {
+  text-align: center;
+  padding: 12px;
+  font-size: 13px;
+  color: #666;
+}
+
 .sidebar {
   width: 220px;
   background: #1f2937;

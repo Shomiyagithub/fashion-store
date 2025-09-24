@@ -1,54 +1,36 @@
 <template>
-  <div class="orders-page">
+  <div class="admin-orders-page">
     <h2>Orders</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Customer</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th>Date</th>
-          <th>Total</th>
-          <th>Payment</th>
-          <th>Items</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="order in orders" :key="order.id">
-          <td>{{ order.id }}</td>
-          <td>{{ order.name }}</td>
-          <td>{{ order.email || '—' }}</td>
-          <td>{{ order.phone }}</td>
-          <td>{{ new Date(order.created_at).toLocaleDateString() }}</td>
-          <td>Rs {{ parseFloat(order.total).toFixed(2) }}</td>
-          <td>{{ order.payment_method }}</td>
-          <td>
-            <ul>
-              <li v-for="item in order.items" :key="item.id">
-                {{ item.name }} x {{ item.quantity }} ({{ item.size || '-' }})
-              </li>
-            </ul>
-          </td>
-          <td>
-            <select v-model="order.status" @change="updateStatus(order)">
-              <option value="pending">Pending</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="delivered">Delivered</option>
-            </select>
-          </td>
-          <td class="button-actions">
-            <button class="view" @click="viewOrder(order.id)">View</button>
-            <button class="delete" @click="deleteOrder(order)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-container">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="order in orders" :key="order.id">
+            <td>{{ order.id }}</td>
+            <td>{{ order.name }}</td>
+            <td>{{ order.email || '—' }}</td>
+            <td>{{ order.phone }}</td>
+            <td>{{ new Date(order.created_at).toLocaleDateString() }}</td>
 
-    <!-- Modal for order-->
-    <div v-if="selectedOrder" class="modal" @click.self="closeModal">
+                      <td class="actions">
+              <button class="view-btn" @click="viewOrder(order.id)">View</button>
+              <button class="delete-btn" @click="deleteOrder(order)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+       <div v-if="selectedOrder" class="modal view-modal" @click.self="closeModal">
       <div class="modal-content">
         <h3>Order #{{ selectedOrder.id }} Details</h3>
         <p><strong>Customer:</strong> {{ selectedOrder.name }}</p>
@@ -65,7 +47,25 @@
             {{ item.name }} x {{ item.quantity }} ({{ item.size || '-' }}) - Rs {{ parseFloat(item.price).toFixed(2) }}
           </li>
         </ul>
-        <button @click="closeModal">Close</button>
+        <button class="close-btn" @click="closeModal">Close</button>
+      </div>
+    </div>
+
+        <div v-if="orderToDelete" class="modal delete-modal" @click.self="closeDeleteModal">
+      <div class="modal-content">
+        <h3>Delete Order #{{ orderToDelete.id }}</h3>
+        <p>Are you sure you want to delete this order?</p>
+        <div class="button-actions">
+          <button class="delete-confirm-btn" @click="confirmDelete">Yes, Delete</button>
+          <button class="cancel-btn" @click="closeDeleteModal">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="showStatusModal" class="modal status-modal" @click.self="showStatusModal = false">
+      <div class="modal-content">
+        <h3>Status Updated</h3>
+        <p>{{ statusModalMessage }}</p>
       </div>
     </div>
   </div>
@@ -79,6 +79,9 @@ export default {
     return {
       orders: [],
       selectedOrder: null,
+      orderToDelete: null,
+      showStatusModal: false,
+      statusModalMessage: '',
     };
   },
   methods: {
@@ -104,22 +107,35 @@ export default {
           { status: order.status },
           { headers: { Authorization: `Bearer ${localStorage.getItem("auth_token")}` } }
         );
-        alert("Status updated!");
+        this.statusModalMessage = `Order #${order.id} status updated to "${order.status}"`;
+        this.showStatusModal = true;
+
+        setTimeout(() => {
+          this.showStatusModal = false;
+        }, 2000);
       } catch (error) {
         console.error("Error updating status:", error);
       }
     },
 
-    async deleteOrder(order) {
-      if (!confirm("Are you sure you want to delete this order?")) return;
+    deleteOrder(order) {
+      this.orderToDelete = order;
+    },
+
+    async confirmDelete() {
       try {
-        await axios.delete(`/api/admin/orders/${order.id}`, {
+        await axios.delete(`/api/admin/orders/${this.orderToDelete.id}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem("auth_token")}` },
         });
         this.fetchOrders();
+        this.orderToDelete = null;
       } catch (error) {
         console.error("Error deleting order:", error);
       }
+    },
+
+    closeDeleteModal() {
+      this.orderToDelete = null;
     },
 
     closeModal() {
@@ -142,108 +158,77 @@ export default {
 };
 </script>
 
-
 <style scoped>
-.orders-page {
-  padding: 20px;
-  background: #f8f9fa;
-  min-height: 100vh;
-
-}
-
-table {
+.orders-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
-  background: #fff;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  margin-top: 10px;
+  font-size: 0.95rem;
 }
 
-th, td {
-  padding: 12px 15px;
-  text-align: center;
-  border-bottom: 1px solid #eee;
+.orders-table th,
+.orders-table td {
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  text-align: left;
+  vertical-align: middle;
 }
 
-tr, th {
-  font-size: 0.85rem;
-
-}
-
-th {
-  background: #4c5254;
-  color: white;
+.orders-table th {
+  background-color: #4c5254;
+  color: #fff;
+  font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.9rem;
-  letter-spacing: 0.5px;
 }
 
-tbody tr:nth-child(even) {
+.orders-table tbody tr:nth-child(even) {
   background-color: #f9f9f9;
 }
 
-tbody tr:hover {
+.orders-table tbody tr:hover {
   background-color: #f1f1f1;
   transition: 0.3s;
 }
 
-td ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-td ul li {
-  background: #f1f1f1;
-  padding: 4px 6px;
-  margin: 2px 0;
-  border-radius: 4px;
-  font-size: 0.8rem;
-}
-
-select {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.8rem;
-}
-
-select:focus {
-  outline: none;
-  border-color: #4c5254;
-}
-button {
-  padding: 6px 12px;
+.actions button {
+  margin-right: 6px;
+  padding: 6px 6px;
   border: none;
   border-radius: 6px;
-  cursor: pointer;
   font-size: 0.85rem;
   font-weight: 500;
-  transition: all 0.3s ease;
-  outline: none;
-
-}
-.button-actions {
-  display: flex;
-  justify-content: center;
-  gap:10px;
-   margin-bottom: 40px;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex: 1 1 auto;
+  min-width: 2px;
 }
 
-button.delete {
-  background-color: #f44336;
-  color: white;
+.actions .view-btn {
+  background-color: #4caf50;
+  color: #fff;
+  width: 23px;
+}
+
+.actions .view-btn:hover {
+  background-color: #43a047;
+}
+
+.actions .delete-btn {
+  background-color: #dc3545;
+  color: #fff;
+  width: 50px;
+  height: 35px;
 
 }
 
-
-button.view {
-  background-color: #007bff;
-  color: white;
+.actions .delete-btn:hover {
+  background-color: #c82333;
 }
 
 .modal {
@@ -261,71 +246,138 @@ button.view {
 
 .modal-content {
   background: #fff;
-  padding: 30px;
-  border-radius: 12px;
-  width: 600px;
+  padding: 20px 15px;
+  border-radius: 10px;
+  width: 350px;
+  height: 450px;
   max-width: 90%;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   animation: fadeIn 0.3s ease-out forwards;
-  text-align: left;
 }
 
 .modal-content h3 {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   text-align: center;
-  color: #222;
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   border-bottom: 1px solid #ddd;
-  padding-bottom: 10px;
-}
-
-.modal-content p {
-  margin-bottom: 8px;
-  color: #444;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.modal-content h4 {
-  margin-top: 20px;
-  margin-bottom: 10px;
-  color: #333;
-  font-size: 1.1rem;
-  border-bottom: 1px solid #eee;
   padding-bottom: 6px;
+  color: #222;
+}
+
+.modal-content p, .modal-content h4, .modal-content li {
+  font-size: 0.85rem;
 }
 
 .modal-content ul {
   list-style: none;
   margin: 0;
   padding: 0;
+  max-height: 120px;
+  overflow-y: auto;
 }
 
 .modal-content li {
   background: #f9f9f9;
-  padding: 6px 10px;
-  margin-bottom: 6px;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  color: #555;
+  padding: 4px 6px;
+  margin-bottom: 4px;
+  border-radius: 4px;
 }
 
-.modal-content button {
+.modal-content .close-btn {
   display: block;
   width: 100%;
-  margin-top: 20px;
-  background: black;
+  margin-top: 15px;
+  background: #333;
   color: #fff;
-  padding: 12px 16px;
+  padding: 8px 12px;
   border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  transition: background 0.3s ease;
+  font-weight: 500;
+}
+.modal-content .close-btn:hover {
+  background: #000;
 }
 
-@keyframes slideDown {
-  from { transform: translateY(-20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+.modal.delete-modal .modal-content {
+  width: 400px;
+  height: 200px;
+  max-width: 90%;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  text-align: center;
 }
+
+.modal.delete-modal .button-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.modal.delete-modal .delete-confirm-btn {
+  background-color: #f44336;
+  color: #fff;
+  padding: 8px 0;
+  flex: 1;
+}
+.modal.delete-modal .cancel-btn {
+  background-color: #ddd;
+  color: #333;
+  padding: 8px 0;
+  flex: 1;
+}
+.modal.delete-modal .delete-confirm-btn:hover { background-color: #c82333; }
+.modal.delete-modal .cancel-btn:hover { background-color: #ccc; }
+
+.modal.status-modal .modal-content {
+  width: 400px;
+  background-color: #4caf50;
+  color: white;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .orders-table th,
+  .orders-table td {
+    font-size: 0.8rem;
+    padding: 6px 8px;
+  }
+
+  .actions button {
+    padding: 5px 8px;
+    font-size: 0.75rem;
+  }
+
+  .modal-content {
+    width: 95%;
+    height: auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .orders-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .modal-content {
+    padding: 15px;
+    font-size: 0.8rem;
+  }
+
+  .modal.delete-modal .modal-content,
+  .modal.status-modal .modal-content {
+    width: 90%;
+  }
+
+  .actions button {
+    flex: 1 1 48%;
+    font-size: 0.75rem;
+    padding: 4px 6px;
+  }
+}
+
+
 </style>
-

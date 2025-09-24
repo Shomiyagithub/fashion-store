@@ -12,50 +12,61 @@
       />
     </div>
 
-   <DressForm
-  :visible="showForm"
-  :isEdit="isEdit"
-  :dress="selectedDress"
-  @close="closeForm"
-  @submit="handleFormSubmit"
-/>
-
+    <DressForm
+      :visible="showForm"
+      :isEdit="isEdit"
+      :dress="selectedDress"
+      @close="closeForm"
+      @submit="handleFormSubmit"
+    />
 
     <div class="table-container">
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Dress</th>
-            <th>Description</th>
-            <th>Price</th>
-            <th>Image</th>
-            <th class="text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(dress, i) in filteredDresses" :key="dress.id">
-            <td>{{ i + 1 }}</td>
-            <td class="fw-bold">{{ dress.name }}</td>
-            <td>{{ dress.description }}</td>
-            <td>Rs {{ dress.price }}</td>
-            <td>
-              <img v-if="dress.image_url" :src="dress.image_url" class="dress-image" />
-            </td>
-            <td class="actions">
-              <button @click="openEditForm(dress)" class="edit-btn">Edit</button>
-              <button @click="confirmDelete(dress.id)" class="delete-btn">Delete</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  <div v-if="loading" class="loading">Loading dresses...</div>
+  <table v-else class="admin-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Dress</th>
+        <th>Description</th>
+        <th>Price</th>
+        <th>Image</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="(dress, i) in filteredDresses" :key="dress.id">
+        <td>{{ i + 1 }}</td>
+        <td class="fw-bold">{{ dress.name }}</td>
+        <td>{{ dress.description }}</td>
+        <td>Rs {{ dress.price }}</td>
+        <td>
+          <img v-if="dress.image_url" :src="dress.image_url" class="dress-image" />
+        </td>
+        <td class="actions">
+          <button @click="openEditForm(dress)" class="edit-btn">Edit</button>
+          <button @click="confirmDelete(dress)" class="delete-btn">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
+
+    <div v-if="dressToDelete" class="modal delete-modal" @click.self="cancelDelete">
+      <div class="modal-content">
+        <h3>Delete Dress</h3>
+        <p>Are you sure you want to delete the dress: <strong>{{ dressToDelete.name }}</strong>?</p>
+        <div class="button-actions">
+          <button class="delete" @click="executeDelete">Yes, Delete</button>
+          <button class="cancel" @click="cancelDelete">Cancel</button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, h } from "vue";
+import { ref, computed, onMounted } from "vue";
 import axios from "axios";
 import router from "@/router/router.js";
 import DressForm from "./DressForm.vue";
@@ -66,6 +77,9 @@ const showForm = ref(false);
 const isEdit = ref(false);
 const selectedDress = ref(null);
 const searchQuery = ref("");
+const dressToDelete = ref(null);
+const loading = ref(true);
+
 
 const token = localStorage.getItem("auth_token");
 if (!token) router.push("/login");
@@ -73,6 +87,7 @@ if (!token) router.push("/login");
 const toast = useToast();
 
 const fetchDresses = async () => {
+  loading.value = true;
   try {
     const res = await axios.get("/api/dresses", {
       headers: { Authorization: `Bearer ${token}` },
@@ -80,6 +95,9 @@ const fetchDresses = async () => {
     dresses.value = res.data;
   } catch (err) {
     toast.error("Failed to fetch dresses!");
+    console.error(err);
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -91,8 +109,7 @@ const filteredDresses = computed(() => {
   return dresses.value.filter((dress) => {
     return (
       (dress.name && dress.name.toLowerCase().includes(query)) ||
-      (dress.description && dress.description.toLowerCase().includes(query)) ||
-      (dress.color && dress.color.toLowerCase().includes(query))
+      (dress.description && dress.description.toLowerCase().includes(query))
     );
   });
 });
@@ -116,11 +133,18 @@ const closeForm = () => {
 
 const handleFormSubmit = async (formData) => {
   const data = new FormData();
-  for (let key in formData) data.append(key, formData[key]);
+  for (let key in formData) {
+    if (key === 'image' && typeof formData[key] !== 'string') {
+      data.append(key, formData[key]);
+    } else if (key !== 'image') {
+       data.append(key, formData[key]);
+    }
+  }
 
   try {
     if (isEdit.value) {
-      await axios.post(`/api/admin/dresses/${formData.id}?_method=PUT`, data, {
+      data.append("_method", "PUT");
+      await axios.post(`/api/admin/dresses/${formData.id}`, data, {
         headers: { Authorization: `Bearer ${token}` },
       });
       toast.success("Dress updated successfully!");
@@ -134,51 +158,32 @@ const handleFormSubmit = async (formData) => {
     closeForm();
   } catch (err) {
     toast.error("Failed to save dress!");
+    console.error(err);
   }
 };
 
-const confirmDelete = (id) => {
-  let confirmToastId;
-  confirmToastId = toast(
-    (props) =>
-      h("div", { class: "p-2" }, [
-        h("p", { class: "mb-2 font-semibold" }, "Are you sure you want to delete this dress?"),
-        h("div", { class: "flex gap-2" }, [
-          h(
-            "button",
-            {
-              class: "px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition",
-              onClick: async () => {
-                try {
-                  await axios.delete(`/api/dresses/${id}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                  });
-                  dresses.value = dresses.value.filter((d) => d.id !== id);
-                  toast.success("Dress deleted successfully!");
-                } catch (err) {
-                  toast.error("Failed to delete dress!");
-                }
-                toast.dismiss(confirmToastId);
-              },
-            },
-            "Yes, Delete"
-          ),
-          h(
-            "button",
-            {
-              class: "px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 transition",
-              onClick: () => {
-                toast.info("Deletion cancelled");
-                toast.dismiss(confirmToastId);
-              },
-            },
-            "Cancel"
-          ),
-        ]),
-      ]),
-    { timeout: false, closeOnClick: false, draggable: false }
-  );
+const confirmDelete = (dress) => {
+  dressToDelete.value = dress;
 };
+
+const executeDelete = async () => {
+  try {
+    await axios.delete(`/api/admin/dresses/${dressToDelete.value.id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    toast.success("Dress deleted successfully!");
+    fetchDresses();
+    cancelDelete();
+  } catch (err) {
+    toast.error("Failed to delete dress!");
+    console.error(err);
+  }
+};
+
+const cancelDelete = () => {
+  dressToDelete.value = null;
+};
+
 
 onMounted(fetchDresses);
 </script>
@@ -232,61 +237,137 @@ h1 {
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.95rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 15px;
+  text-align: left;
+  border: 1px solid #ddd;
 }
 
 .admin-table th {
-  background: #f3f4f6;
-  text-align: left;
-  padding: 12px;
+  background-color: #4c5254;
+  color: white;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 2px solid #e5e7eb;
+  text-transform: uppercase;
 }
 
-.admin-table td {
-  padding: 12px;
-  border-bottom: 1px solid #e5e7eb;
-  vertical-align: middle;
+.admin-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.admin-table tbody tr:hover {
+  background-color: #f1f1f1;
+  transition: 0.3s;
+}
+
+.admin-table td.actions {
+  white-space: nowrap;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-btn {
+  background-color: #4caf50;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.edit-btn:hover {
+  background-color: #43a047;
+}
+
+.delete-btn {
+  background-color: #dc3545;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.delete-btn:hover {
+  background-color: #c82333;
 }
 
 .dress-image {
-  width: 45px;
-  height: 45px;
+  width: 50px;
+  height: 50px;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
 }
 
-.actions {
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
   display: flex;
-  gap: 9px;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
-.edit-btn {
-  background: #fbbf24;
-  color: white;
-  padding: 5px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.edit-btn:hover {
-  background: #f59e0b;
+.modal-content {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 500px;
+  max-width: 90%;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  animation: fadeIn 0.3s ease-out forwards;
 }
 
-.delete-btn {
-  background: #ef4444;
-  color: white;
-  padding: 5px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
+.modal.delete-modal .button-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
 }
-.delete-btn:hover {
-  background: #b91c1c;
+
+.modal.delete-modal .button-actions button.delete {
+  background-color: #f44336;
+  color: #fff;
 }
+
+.modal.delete-modal .button-actions button.cancel {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .search-input {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 15px;
+  }
+}
+
 
 </style>

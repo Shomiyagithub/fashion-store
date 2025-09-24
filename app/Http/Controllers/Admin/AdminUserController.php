@@ -10,40 +10,65 @@ use Spatie\Permission\Models\Role;
 
 class AdminUserController extends Controller
 {
-
     public function index()
     {
         $admins = User::role(['admin', 'super admin'])->with('roles')->get();
         return response()->json($admins);
     }
 
-  // app/Http/Controllers/Admin/AdminUserController.php
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'roles'    => 'required|array',
+            'roles.*'  => 'required|string|in:admin,super admin',
+        ]);
 
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name'     => 'required|string|max:255',
-        'email'    => 'required|email|unique:users,email',
-        'password' => 'required|string|min:6',
-        // Update validation to accept an array of roles.
-        'roles'    => 'required|array',
-        'roles.*'  => 'required|string|in:admin,super admin', // Validates each item in the array
-    ]);
+        $user = User::create([
+            'name'     => $validated['name'],
+            'email'    => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
 
-    $user = User::create([
-        'name'     => $validated['name'],
-        'email'    => $validated['email'],
-        'password' => Hash::make($validated['password']),
-    ]);
+        $user->assignRole($validated['roles']);
 
+        return response()->json([
+            'message' => 'Admin created successfully',
+            'user'    => $user->load('roles'),
+        ], 201);
+    }
 
-    $user->assignRole($validated['roles']);
+    public function update(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
 
-    return response()->json([
-        'message' => 'Admin created successfully',
-        'user'    => $user->load('roles'),
-    ], 201);
-}
+        $validated = $request->validate([
+            'name'  => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:6',
+            'roles' => 'required|array',
+            'roles.*' => 'required|string|in:admin,super admin',
+        ]);
+
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+
+        if (!empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
+        }
+
+        $user->save();
+
+        $user->syncRoles($validated['roles']);
+
+        return response()->json([
+            'message' => 'Admin updated successfully',
+            'user' => $user->load('roles'),
+        ]);
+    }
+
     public function destroy($id)
     {
         $user = User::findOrFail($id);

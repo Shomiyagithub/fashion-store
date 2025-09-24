@@ -43,19 +43,29 @@
             </td>
             <td class="actions">
               <button @click="openEditForm(acc)" class="edit-btn">Edit</button>
-              <button @click="confirmDelete(acc.id)" class="delete-btn">Delete</button>
+              <button @click="confirmDelete(acc)" class="delete-btn">Delete</button>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
 
+    <div v-if="accessoryToDelete" class="modal delete-modal" @click.self="cancelDelete">
+      <div class="modal-content">
+        <h3>Delete Accessory</h3>
+        <p>Are you sure you want to delete the accessory: <strong>{{ accessoryToDelete.name }}</strong>?</p>
+        <div class="button-actions">
+          <button class="delete" @click="executeDelete">Yes, Delete</button>
+          <button class="cancel" @click="cancelDelete">Cancel</button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 
 <script setup>
-import { ref, computed, onMounted, h } from "vue";
+import { ref, computed, onMounted } from "vue";
 import axios from "axios";
 import AccessoriesForm from "./AccessoriesForm.vue";
 import { useToast } from "vue-toastification";
@@ -66,6 +76,7 @@ const showForm = ref(false);
 const isEdit = ref(false);
 const selectedAccessory = ref(null);
 const searchQuery = ref("");
+const accessoryToDelete = ref(null);
 
 const token = localStorage.getItem("auth_token");
 if (!token) router.push("/login");
@@ -110,7 +121,9 @@ const closeForm = () => {
 
 const handleFormSubmit = async (formData) => {
   const data = new FormData();
-  for (let key in formData) data.append(key, formData[key]);
+  for (let key in formData) {
+    data.append(key, formData[key]);
+  }
 
   try {
     if (isEdit.value) {
@@ -130,42 +143,30 @@ const handleFormSubmit = async (formData) => {
     closeForm();
   } catch (err) {
     toast.error("Failed to save accessory!");
+    console.error(err);
   }
 };
 
-const confirmDelete = (id) => {
-  let confirmToastId;
-  confirmToastId = toast(
-    (props) =>
-      h("div", { class: "p-2" }, [
-        h("p", { class: "mb-2 font-semibold" }, "Are you sure you want to delete this accessory?"),
-        h("div", { class: "flex gap-2" }, [
-          h("button", {
-            class: "px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition",
-            onClick: async () => {
-              try {
-                await axios.delete(`/api/admin/accessories/${id}`, {
-                  headers: { Authorization: `Bearer ${token}` },
-                });
-                accessories.value = accessories.value.filter(a => a.id !== id);
-                toast.success("Accessory deleted successfully!");
-              } catch {
-                toast.error("Failed to delete accessory!");
-              }
-              toast.dismiss(confirmToastId);
-            },
-          }, "Yes, Delete"),
-          h("button", {
-            class: "px-3 py-1 bg-gray-400 text-white rounded hover:bg-gray-500 transition",
-            onClick: () => {
-              toast.info("Deletion cancelled");
-              toast.dismiss(confirmToastId);
-            },
-          }, "Cancel"),
-        ]),
-      ]),
-    { timeout: false, closeOnClick: false, draggable: false }
-  );
+const confirmDelete = (accessory) => {
+  accessoryToDelete.value = accessory;
+};
+
+const executeDelete = async () => {
+  try {
+    await axios.delete(`/api/admin/accessories/${accessoryToDelete.value.id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    toast.success("Accessory deleted successfully!");
+    fetchAccessories();
+    cancelDelete();
+  } catch (err) {
+    toast.error("Failed to delete accessory!");
+    console.error(err);
+  }
+};
+
+const cancelDelete = () => {
+  accessoryToDelete.value = null;
 };
 
 onMounted(fetchAccessories);
@@ -173,15 +174,16 @@ onMounted(fetchAccessories);
 
 <style scoped>
 .accessories-list {
-  padding: 20px;
+  padding: 25px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
 }
 
 h1 {
-  font-size: 20px;
   margin-bottom: 20px;
+  font-size: 1.5rem;
   font-weight: 600;
   color: #111827;
 }
@@ -194,13 +196,14 @@ h1 {
 }
 
 .add-btn {
-  padding: 8px 16px;
   background: #2563eb;
   color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
   border: none;
-  border-radius: 6px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 0.95rem;
+  transition: background 0.3s;
 }
 .add-btn:hover {
   background: #1d4ed8;
@@ -213,69 +216,159 @@ h1 {
   width: 260px;
 }
 
-.table-container {
-  overflow-x: auto;
-}
-
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.95rem;
+  overflow-x: auto;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 15px;
+  text-align: left;
+  border: 1px solid #ddd;
 }
 
 .admin-table th {
-  background: #f3f4f6;
-  text-align: left;
-  padding: 12px;
+  background-color: #4c5254;
+  color: #fff;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 2px solid #e5e7eb;
+  text-transform: uppercase;
 }
 
-.admin-table td {
-  padding: 12px;
-  border-bottom: 1px solid #e5e7eb;
-  vertical-align: middle;
+.admin-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.admin-table tbody tr:hover {
+  background-color: #f1f1f1;
+  transition: 0.3s;
+}
+
+.admin-table td.actions {
+  white-space: nowrap;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-btn {
+  background-color: #4caf50;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.edit-btn:hover {
+  background-color: #43a047;
+}
+
+.delete-btn {
+  background-color: #dc3545;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.delete-btn:hover {
+  background-color: #c82333;
 }
 
 .acc-image {
-  width: 45px;
-  height: 45px;
+  width: 50px;
+  height: 50px;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
 }
 
-.actions {
+.modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
   display: flex;
-  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
-.edit-btn {
-  background: #fbbf24;
-  color: white;
-  padding: 5px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.edit-btn:hover {
-  background: #f59e0b;
+.modal-content {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 500px;
+  max-width: 90%;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  animation: fadeIn 0.3s ease-out forwards;
+  text-align: left;
 }
 
-.delete-btn {
-  background: #ef4444;
-  color: white;
-  padding: 5px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.delete-btn:hover {
-  background: #b91c1c;
+.modal.delete-modal h3 {
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+  color: #222;
 }
 
+.modal.delete-modal p {
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.modal.delete-modal .button-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.modal.delete-modal .button-actions button.delete {
+  background-color: #f44336;
+  color: #fff;
+}
+
+.modal.delete-modal .button-actions button.cancel {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.modal.delete-modal .button-actions button:hover {
+  opacity: 0.9;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .search-input {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 15px;
+  }
+}
 
 </style>
