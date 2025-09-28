@@ -251,14 +251,15 @@ export default {
     };
 
     const placeOrder = async () => {
-  const orderData = {
-    items: cartItems.value.map((item) => ({
-      id: item.id,
-      name: item.name,
-      quantity: item.quantity,
-      size: item.size,
-      price: item.price,
-    })),
+      const orderData = {
+       items: cartItems.value.map((item) => ({
+       id: item.id,
+       name: item.name || item.product_name || "Unknown Item",
+       quantity: item.quantity,
+       size: item.size,
+       price: item.price,
+ })),
+
     name: shipping.name,
     email: shipping.method === "takeaway" ? shipping.email : "",
     address: shipping.method === "delivery" ? shipping.address : "",

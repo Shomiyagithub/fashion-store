@@ -263,7 +263,6 @@ const toggleProfileMenu = () => (showProfileMenu.value = !showProfileMenu.value)
 const closeProfileMenu = () => (showProfileMenu.value = false);
 const toggleNotifications = () => (showNotifications.value = !showNotifications.value);
 
-
 const clearAllNotifications = async () => {
   try {
     await axios.delete("http://127.0.0.1:8000/api/admin/notifications/clear", {
@@ -683,28 +682,31 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 768px) {
-  .dashboard-cards {
-    grid-template-columns: repeat(2, 1fr); /* 2 per row */
-    gap: 15px;
+  .sidebar {
+    transform: translateX(-100%);
+    width: 100%;  
+    max-width: 320px;
   }
-
-  .card {
-    min-height: 140px;
-    padding: 15px;
+  .sidebar.open {
+    transform: translateX(0);
   }
-
-  .card-header h3 {
-    font-size: 14px;
+  .sidebar .close-btn {
+    display: inline-flex;
   }
-
-  .count {
-    font-size: 26px;
+  .content {
+    margin-left: 0;
+  }
+  .navbar {
+    left: 0;
+  }
+  .hamburger {
+    display: inline-flex;
   }
 }
 
 @media (max-width: 480px) {
   .dashboard-cards {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 

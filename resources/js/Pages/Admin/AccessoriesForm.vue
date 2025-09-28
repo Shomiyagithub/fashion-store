@@ -111,7 +111,7 @@ const closeForm = () => {
 
 .modal-card {
   background: #fff;
-  width: 100%;
+  width: 110%;
   max-width: 500px;
   padding: 15px 20px;
   border-radius: 10px;
@@ -203,16 +203,11 @@ h2 {
 
 @media (max-width: 480px) {
   .form-grid {
-    grid-template-columns: 1fr;
-  }
-  .preview img {
-    max-width: 80px;
-    max-height: 80px;
-  }
-  .modal-card {
-    width: 95%;
-    padding: 15px;
-  }
+  grid-template-columns: 1fr;
 }
-
+  .preview img {
+  max-width: 80px;
+  max-height: 80px;
+}
+}
 </style>

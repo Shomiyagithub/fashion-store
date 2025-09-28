@@ -131,7 +131,7 @@ const closeForm = () => {
 
 .modal-card {
   background: #fff;
-  width: 100%;
+  width: 105%;
   max-width: 500px;
   padding: 15px 20px;
   border-radius: 10px;
@@ -139,6 +139,7 @@ const closeForm = () => {
   display: flex;
   flex-direction: column;
   margin-top: 40px;
+  height: 475px;
 }
 
 h2 {

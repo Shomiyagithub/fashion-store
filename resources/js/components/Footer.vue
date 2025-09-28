@@ -16,7 +16,6 @@
   </ul>
 </div>
 
-
       <div class="footer-section">
         <h4>Shopping Tools</h4>
         <ul>
@@ -40,7 +39,6 @@
         </ul>
       </div>
 
-
       <div class="footer-section">
         <h4>About Fashion</h4>
         <ul>
@@ -49,7 +47,6 @@
           <li>Model With Us</li>
         </ul>
       </div>
-
 
       <div class="footer-newsletter">
         <h4>Want 10% off your first order?</h4>
@@ -160,14 +157,14 @@ export default {
 .footer-section ul li:hover {
   color: #ccc;
 }
-.footer-section ::v-deep a {
+.footer-section  :deep(.link a){
   color: white;
   text-decoration: none;
   font-weight: 300;
   transition: color 0.25s;
 }
 
-.footer-section ::v-deep a:hover {
+.footer-section :deep(.link a):hover {
   color: #ccc;
 }
 

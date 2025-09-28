@@ -253,8 +253,6 @@ img {
   font-weight: 500;
   color: #6b7280;
 }
-
-
 .modal {
   position: fixed;
   top:0;
@@ -272,12 +270,11 @@ img {
   background: #fff;
   padding: 30px;
   border-radius: 12px;
-  width: 600px;
-  max-width: 95%;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  width: 550px;
+  max-width: 75%;
   animation: fadeIn 0.3s ease-out forwards;
   text-align: left;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
 }
 
 .edit-form {
@@ -292,19 +289,19 @@ img {
 }
 .form-group label {
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   color: #111827;
 }
 .form-group input,
 .form-group select,
 .form-group input[type="file"] {
-  padding: 8px 10px;
+  padding: 4px 6px;
   font-size: 0.95rem;
   border-radius: 6px;
   border: 1px solid #d1d5db;
   background-color: #fff;
   box-sizing: border-box;
-  height: 38px;
+  height: 30px;
 }
 .form-group input[type="file"] { height: auto; padding: 6px; }
 
@@ -320,7 +317,7 @@ img {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .btn.save-btn {
@@ -356,8 +353,13 @@ img {
 
 /* Responsive for mobile */
 @media (max-width: 700px) {
-  .edit-form { grid-template-columns: 1fr; }
-  .modal-content { width: 90%; padding: 20px; }
+  .edit-form {
+   grid-template-columns: 1fr;
+}
+  .modal-content {
+   width: 90%;
+
+}
 }
 
 .modal.delete-modal .modal-content {

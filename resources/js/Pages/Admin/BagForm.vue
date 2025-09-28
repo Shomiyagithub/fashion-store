@@ -111,7 +111,7 @@ const closeForm = () => {
 
 .modal-card {
   background: #fff;
-  width: 100%;
+  width: 110%;
   max-width: 500px;
   padding: 15px 20px;
   border-radius: 10px;

@@ -269,6 +269,7 @@ h1 {
   justify-content: center;
   align-items: center;
   gap: 8px;
+  border: 1px
 }
 
 .edit-btn {
@@ -301,7 +302,7 @@ h1 {
 
 .dress-image {
   width: 50px;
-  height: 50px;
+  height: 70px;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
@@ -324,7 +325,7 @@ h1 {
   background: #fff;
   padding: 25px;
   border-radius: 12px;
-  width: 500px;
+  width: 550px;
   max-width: 90%;
   box-shadow: 0 6px 20px rgba(0,0,0,0.08);
   animation: fadeIn 0.3s ease-out forwards;

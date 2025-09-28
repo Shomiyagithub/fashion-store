@@ -252,6 +252,7 @@ h1 {
   justify-content: center;
   align-items: center;
   gap: 8px;
+  border: 1px
 }
 
 .edit-btn {
@@ -288,7 +289,7 @@ h1 {
 
 .acc-image {
   width: 50px;
-  height: 50px;
+  height: 70px;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid #e5e7eb;

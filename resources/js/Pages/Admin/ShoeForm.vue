@@ -111,20 +111,21 @@ const closeForm = () => {
 
 .modal-card {
   background: #fff;
-  width: 100%;
+  width: 110%;
   max-width: 500px;
   padding: 15px 20px;
   border-radius: 10px;
   box-shadow: 0 6px 15px rgba(0,0,0,0.2);
   display: flex;
   flex-direction: column;
-  margin-top: 40px;
+  
 }
 
 h2 {
   font-size: 20px;
   margin-bottom: 10px;
   text-align: center;
+  margin-right: 350px;
 }
 
 .form-grid {

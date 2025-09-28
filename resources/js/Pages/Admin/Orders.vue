@@ -212,7 +212,8 @@ export default {
 .actions .view-btn {
   background-color: #4caf50;
   color: #fff;
-  width: 23px;
+  height: 34px;
+  width: 24px;
 }
 
 .actions .view-btn:hover {
@@ -235,9 +236,8 @@ export default {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
+  width: 80%;
+  height: 110%;
   display: flex;
   justify-content: center;
   align-items: center;

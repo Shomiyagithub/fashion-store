@@ -404,23 +404,20 @@ export default {
 }
 
 .quantity-control button {
-  background: #4f46e5;
+  background:#1c1a19;
   color: white;
   border: none;
   padding: 3px 8px;
   border-radius: 5px;
   cursor: pointer;
-  line-height: 1;
-  padding: 0;
-  transition: background-color 0.2s ease;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
-
 .quantity-control button:hover {
-  background-color: #ccc;
+  background: #636161;
 }
 
 .quantity-control span {
-  min-width: 20px;
   font-weight: 500;
   font-size: 0.95rem;
 }

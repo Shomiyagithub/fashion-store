@@ -271,7 +271,7 @@ export default {
 }
 
 .quantity-control button {
-  background: #4f46e5;
+  background: #1c1a19;
   color: white;
   border: none;
   padding: 3px 8px;
@@ -281,7 +281,7 @@ export default {
   font-size: 0.9rem;
 }
 .quantity-control button:hover {
-  background: #4338ca;
+  background: #636161;
 }
 
 .quantity-control span {

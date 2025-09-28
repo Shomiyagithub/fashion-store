@@ -299,8 +299,6 @@ export default {
     this.showCartModal = true;
   },
 
-
-
     closeCartModal() {
       this.showCartModal = false;
     },
@@ -411,6 +409,7 @@ export default {
   background: rgba(0, 0, 0, 0.55);
   z-index: 1;
   border-radius: 12px;
+
 }
 
 .hero-content {
@@ -480,6 +479,7 @@ export default {
   height: 190%;
   max-width: 100%;
   height: auto;
+
 }
 
 .hero-image img:hover {
@@ -861,7 +861,7 @@ export default {
 }
 
 .quantity-control button {
-  background: #4f46e5;
+  background: #1c1a19;
   color: white;
   border: none;
   padding: 3px 8px;
@@ -871,7 +871,7 @@ export default {
   font-size: 0.9rem;
 }
 .quantity-control button:hover {
-  background: #4338ca;
+  background: #636161;
 }
 
 .quantity-control span {
